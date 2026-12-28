@@ -1,10 +1,12 @@
 # 3D Merch Store: brief and build plan
 
-**Status:** FIRST VERSION BUILT on the branch, 2026-12-28. Not merged, not live. Waiting for owner review.
+**Status:** FIRST VERSION BUILT on the branch, 2026-12-28. Not merged, not live.
+
+**PAUSED BY THE OWNER. Do not build further yet.** The owner wants to share Instagram links first. This version was built before those links arrived, so treat it as a draft that can be changed or thrown away. Get the links, agree the direction with the owner, then build.
 **Branch:** `claude/hopeful-fermat-9561zh`
 
 **To resume on the Mac:** open Claude Code in the talkinflag folder and say:
-> "Fetch the branch claude/hopeful-fermat-9561zh, read docs/plans/2026-12-28-3d-merch-store.md, and continue the 3D store."
+> "Fetch the branch claude/hopeful-fermat-9561zh, read docs/plans/2026-12-28-3d-merch-store.md, and ask me for my Instagram links before building anything."
 
 ## What the owner asked for
 - A **3D world environment** for the store, with clothing racks and shelves of merch and products.
@@ -53,11 +55,12 @@
 - `src/app/api/newsletter/route.ts` accepts an email address. It could back "Notify me", but it does not record which product someone wants.
 
 ## Next steps
-1. Owner reviews the preview on a real phone.
-2. Work in ideas from the Instagram links.
-3. Swap samples for real designs, and put them on the 3D shelves.
-4. Owner approves going live, then merge to `main`.
-5. Later: sizes, cart and checkout, once payments are approved.
+1. Get the Instagram links (or screenshots) from the owner and add them above.
+2. Agree with the owner what to keep, change or start over.
+3. Only then continue building.
+4. Swap samples for real designs, and put them on the 3D shelves.
+5. Owner reviews on a real phone and approves going live, then merge to `main`.
+6. Later: sizes, cart and checkout, once payments are approved.
 
 ## Open questions for the owner
 1. Are there real product designs (Printful or files), or should samples be used first?
