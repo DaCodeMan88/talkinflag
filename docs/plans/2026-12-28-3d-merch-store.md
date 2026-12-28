@@ -1,12 +1,11 @@
 # 3D Merch Store: brief and build plan
 
-**Status:** FIRST VERSION BUILT on the branch, 2026-12-28. Not merged, not live.
+**Status:** SECOND VERSION BUILT on the branch, 2026-12-28, after the owner reviewed the links and said to build. Not merged, not live.
 
-**PAUSED BY THE OWNER. Do not build further yet.** The owner wants to share Instagram links first. This version was built before those links arrived, so treat it as a draft that can be changed or thrown away. Get the links, agree the direction with the owner, then build.
 **Branch:** `claude/hopeful-fermat-9561zh`
 
 **To resume on the Mac:** open Claude Code in the talkinflag folder and say:
-> "Fetch the branch claude/hopeful-fermat-9561zh, read docs/plans/2026-12-28-3d-merch-store.md, and ask me for my Instagram links before building anything."
+> "Fetch the branch claude/hopeful-fermat-9561zh, read docs/plans/2026-12-28-3d-merch-store.md, and show me the store page before changing anything."
 
 ## What the owner asked for
 - A **3D world environment** for the store, with clothing racks and shelves of merch and products.
@@ -57,7 +56,11 @@ First product line is **Talkin Flag's own merch**. Other sites are out of scope 
 - **Product testing:** run the "Will this product sell?" checklist on products for athletes before listing them: read bad reviews for repeated complaints, spot trends, pick a keen niche, check margins, then test with three short videos.
 - **Jersey numbers:** Ambra is #12, Tika is #16.
 - **Entrance:** no shutter, no storefront, no intro. Any Shop, Merch or Store link drops the visitor straight inside, facing in. The current draft starts at the `entrance` stop outside; start at `floor` instead.
-- **Not confirmed yet:** the go-ahead to build.
+- **Go-ahead given:** build with the existing items and their pictures for now.
+- **The items are stand-ins.** They will be replaced once a print-on-demand service (Printful, Printify or similar) is connected. Do not fine-tune the clothing colors.
+- **Do not use the fitted cap.**
+
+**Host names:** Ambra is #12 and Tika is #16 (confirmed by the owner). The swapped homepage photo descriptions are corrected on this branch.
 
 ## Existing Talkin Flag merch (found 2026-12-28, still on sale)
 Page: https://www.footballamerica.co.uk/en/541-talkin-balls-apparel (Football America UK). 17 items: 8 Talkin Flag, 8 Talkin Balls, 1 other. All Talkin Flag items are navy with the yellow and white logo. Prices are what the site showed to this session and may exclude UK VAT.
@@ -78,44 +81,34 @@ Page: https://www.footballamerica.co.uk/en/541-talkin-balls-apparel (Football Am
 - **Leave out for now:** the two Nike items, because of the no-partner-logos rule.
 - **Owner to confirm:** who owns the logo artwork, whether that shop stays open, and whether our store links to it or replaces it.
 
-## What was built
-- `src/app/merch/page.tsx`: the 3D store, then a normal product list underneath (search engines, screen readers, devices without 3D).
-- `src/components/store/Store3D.tsx`: page controls, product panel, loading and no-3D states.
-- `src/components/store/scene/`: the shop. `StoreScene.tsx` is the layout, `fixtures.tsx` the racks, shelves, tables, mannequins and clothes, `CameraRig.tsx` the movement, `textures.ts` the painted cloth and signs. Everything is drawn in code, so there are no model files to download.
-- `src/lib/store/products.ts`: the 12 sample products and the six places to stand. **Edit products here.**
-- `public/store/`: web-sized logos and host pictures made from existing site photos.
-- "Notify me" posts to the existing newsletter list, and the text says so. It does not record which product someone was looking at.
-- The old `ProductCard` with the dead "Add to Cart" button was removed.
+## What was built (second version)
+- **Arrival:** `/merch` opens inside the shop, facing in. No storefront or intro. The main menu has a "Shop" link; `/shop` and `/store` go to the same page.
+- **Room:** plaster and navy walls, oak floor and shelves, spotlights, gold light strips, a rug marked like a flag football field, Ambra (#12) and Tika (#16) on the walls with name plates.
+- **Clothing rack:** an endless, evenly spaced row (`SlidingRack.tsx`). Drag it or use the arrows.
+- **Tap an item:** it floats forward with the shop behind it (`FloatingProduct.tsx`), and a panel lists material, fit, logo, color, sizes and care. Lines with no known answer are left out.
+- **Items:** two hoodies, a T-shirt, a sweatshirt and a beanie. Left out: the two Nike items (no partner logos) and the cap (owner).
+- **Not for sale:** no price, checkout or outside shop link. "Notify me" joins the existing newsletter list and does not record which item.
+- **Fallbacks:** devices without 3D get the full list with details; reduced-motion visitors get jumps instead of glides.
 
-**Known limits:** products are concepts with no prices. Real Printful products would replace the samples in the list, but not yet on the 3D shelves. Speed has not been measured on a real phone.
-
-**Host names:** Ambra is #12 and Tika is #16 (confirmed by the owner). `ambra.jpg` and `tika.jpg` were already right; the homepage photo descriptions were swapped and are corrected on this branch. The store pictures can now carry names.
-
-## Design
-- **Colors:** black `#000000` ceiling and fixtures, yellow `#FDDD58` light trim and price tags, navy (suggested `#0B1B3F`) walls, white logo and product text.
-- **Flow:** start inside, facing in, then move between stops: rack wall, folded tables, cap shelves, checkout counter.
-- **Movement:** drag to look, tap a stop to glide there, tap a product to open its details. No game-style controls, so it works with a thumb.
-- **Product panel:** ordinary HTML over the scene (photo, name, price, sizes, button), so it is readable and accessible.
-- **Fallback:** a normal product grid for search engines, screen readers, reduced-motion users and devices without WebGL, plus an always-visible "View as list" switch.
+### Swapping in the real products
+- Items live in `src/lib/store/products.ts`; cut-out pictures (transparent background) in `public/store/products/`. The 3D shapes are made from those pictures, so a new item needs only a picture and an entry. Rack items show in list order.
+- **Still to do:** when Printful returns products, only the list below the shop switches to them. The 3D shop keeps the stand-ins until it is wired up too.
 
 ## What already exists
 - `three`, `@react-three/fiber` and `@react-three/drei` are in `package.json`. Existing 3D examples: `src/components/hero/HeroScene.tsx`, `src/components/map/GuestGlobe.tsx`.
 - `src/app/merch/page.tsx` shows "Coming Soon" when no products load. It is linked in the footer and sitemap.
 - `src/lib/printful.ts` loads products when `PRINTFUL_API_KEY` is set. The list call may not include variants or prices; check against the Printful docs.
-- `src/components/merch/ProductCard.tsx` has an "Add to Cart" button with no action. There is no cart.
+- There is no cart.
 - `src/app/api/checkout/route.ts` is a Stripe draft that nothing in the merch page calls. **Before payments go on, prices must be looked up on the server, not accepted from the browser.**
 - `src/app/api/newsletter/route.ts` accepts an email address. It could back "Notify me", but it does not record which product someone wants.
 
 ## Next steps
-1. Get the Instagram links (or screenshots) from the owner and add them above.
-2. Agree with the owner what to keep, change or start over.
-3. Only then continue building.
-4. Swap samples for real designs, and put them on the 3D shelves.
-5. Owner reviews on a real phone and approves going live, then merge to `main`.
-6. Later: sizes, cart and checkout, once payments are approved.
+1. Owner reviews on a real phone (speed has only been checked on a machine without a graphics card) and approves going live, then merge to `main`.
+2. Choose and connect the print-on-demand service, then feed its products to the 3D shop as well as the list.
+3. Use the "Will this product sell?" checklist to test products for athletes before stocking them.
+4. Later: cart and checkout, only after the US entity exists and prices are looked up on the server.
 
 ## Open questions for the owner
-1. Are there real product designs (Printful or files), or should samples be used first?
-2. Which products launch first: tees, hoodies, caps, other?
-3. Can payments be turned on yet, or does the store launch with "Notify me"?
-4. Is there a full-size original of each concept view?
+1. Printful (code is already started) or Printify?
+2. Should the store link to the Football America UK shop until then, or stay on "Notify me"?
+3. Who owns the logo artwork on the existing items?

@@ -2,13 +2,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { X } from "lucide-react";
-import { SAMPLE_PRODUCTS, STORE_COLORS, STORE_STOPS, getSampleProduct } from "@/lib/store/products";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { STORE_PRODUCTS, STORE_STOPS, getStoreProduct, rackProductAt } from "@/lib/store/products";
 import { cn } from "@/lib/utils";
-import { GarmentIcon } from "./GarmentIcon";
 import { NotifyForm } from "./NotifyForm";
+import { ProductDetails } from "./ProductDetails";
 
 const StoreScene = dynamic(() => import("./scene/StoreScene"), { ssr: false });
+
+const control = "pointer-events-auto min-h-11 border border-brand-white/30 bg-black/75 text-sm text-brand-white transition-colors hover:border-brand-yellow";
 
 function hasWebGL() {
   try {
@@ -23,6 +25,7 @@ export function Store3D() {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [ready, setReady] = useState(false);
   const [stop, setStop] = useState(0);
+  const [rackOffset, setRackOffset] = useState(0);
   const [productId, setProductId] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -53,21 +56,21 @@ export function Store3D() {
 
   useEffect(() => {
     if (!productId) return;
-    closeRef.current?.focus();
+    closeRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [productId, close]);
 
-  const product = productId ? getSampleProduct(productId) : undefined;
-  const here = STORE_STOPS[stop];
-  const onThisWall = here.category ? SAMPLE_PRODUCTS.filter((p) => p.category === here.category) : [];
+  const product = productId ? getStoreProduct(productId) : undefined;
+  const here = STORE_STOPS[stop].id;
+  const onRack = rackProductAt(rackOffset);
 
   return (
-    <section aria-label="Walk around the Talkin Flag store" className="relative h-[100svh] min-h-[560px] overflow-hidden bg-[#050609]">
+    <section aria-label="Walk around the Talkin Flag store" className="relative h-[100svh] min-h-[560px] overflow-hidden bg-[#0e0f13]">
       {support === "yes" && (
-        <div className={cn("absolute inset-0 transition-opacity duration-700", ready ? "opacity-100" : "opacity-0")}>
-          <StoreScene stop={stop} instant={reducedMotion} onPick={pick} onReady={onReady} />
+        <div className={cn("absolute inset-0 transition-opacity duration-500", ready ? "opacity-100" : "opacity-0")}>
+          <StoreScene stop={stop} rackOffset={rackOffset} onSlide={setRackOffset} productId={productId} onPick={pick} instant={reducedMotion} onReady={onReady} />
         </div>
       )}
 
@@ -80,43 +83,41 @@ export function Store3D() {
         </div>
       )}
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/70 to-transparent px-4 pb-10 pt-20 md:pt-24">
-        <div className="mx-auto flex max-w-7xl items-start justify-between gap-4 sm:px-2 lg:px-4">
-          <div className={cn(stop > 0 && "sr-only")}>
-            <h1 className="font-display text-2xl uppercase leading-tight tracking-widest text-brand-white md:text-4xl">The Store</h1>
-            <p className="mt-1 text-xs text-brand-white/75 md:text-sm">Coming soon. Look around while we stock the shelves.</p>
+      {!product && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/75 to-transparent px-4 pb-10 pt-20 md:pt-24">
+          <div className="mx-auto flex max-w-7xl items-start justify-between gap-4 sm:px-2 lg:px-4">
+            <div className={cn(stop > 0 && "sr-only")}>
+              <h1 className="font-display text-2xl uppercase leading-tight tracking-widest text-brand-white md:text-4xl">The Store</h1>
+              <p className="mt-1 text-xs text-brand-white/85 md:text-sm">Coming soon. Come in and look around.</p>
+            </div>
+            <a href="#products" className={cn(control, "ml-auto flex shrink-0 items-center px-3")}>View as list</a>
           </div>
-          <a href="#products" className="pointer-events-auto ml-auto shrink-0 border border-brand-white/40 bg-black/60 px-3 py-2.5 text-xs text-brand-white hover:border-brand-yellow hover:text-brand-yellow md:text-sm">
-            View as list
-          </a>
         </div>
-      </div>
+      )}
 
-      {ready && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-3 pb-5 pt-14">
-          <div className="mx-auto max-w-4xl space-y-3">
-            {stop === 0 ? (
-              <div className="text-center">
-                <button type="button" onClick={() => setStop(1)} className="pointer-events-auto bg-brand-yellow px-8 py-3.5 font-display uppercase tracking-widest text-brand-black transition-transform hover:scale-105 active:scale-95">
-                  Enter store
+      {ready && !product && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-3 pb-5 pt-14">
+          <div className="mx-auto max-w-2xl space-y-3">
+            {here === "rack" ? (
+              <div className="flex items-stretch justify-center gap-1.5">
+                <button type="button" onClick={() => setRackOffset((o) => o - 1)} aria-label="Previous item" className={cn(control, "flex w-12 items-center justify-center")}><ChevronLeft size={22} /></button>
+                <button type="button" onClick={() => pick(onRack.id)} className={cn(control, "min-w-0 flex-1 px-3 py-2 sm:max-w-sm")}>
+                  <span aria-live="polite" className="block font-display uppercase tracking-wide">{onRack.name}</span>
+                  <span className="block text-xs text-brand-yellow">See details</span>
                 </button>
+                <button type="button" onClick={() => setRackOffset((o) => o + 1)} aria-label="Next item" className={cn(control, "flex w-12 items-center justify-center")}><ChevronRight size={22} /></button>
               </div>
-            ) : onThisWall.length > 0 ? (
-              <ul className="flex flex-wrap justify-center gap-1.5" aria-label={`${here.label} on this wall`}>
-                {onThisWall.map((p) => (
-                  <li key={p.id}>
-                    <button type="button" onClick={() => pick(p.id)} aria-label={p.name} className="pointer-events-auto flex min-h-11 items-center gap-1.5 border border-brand-white/30 bg-black/70 px-2.5 text-sm text-brand-white hover:border-brand-yellow">
-                      <span className="h-4 w-4 rounded-full border border-white/50" style={{ background: STORE_COLORS[p.color].hex }} />
-                      {STORE_COLORS[p.color].label}
-                    </button>
-                  </li>
+            ) : here === "beanies" ? (
+              <ul className="flex justify-center gap-1.5" aria-label="On this wall">
+                {STORE_PRODUCTS.filter((p) => p.area === here).map((p) => (
+                  <li key={p.id}><button type="button" onClick={() => pick(p.id)} className={cn(control, "px-4")}>{p.name}</button></li>
                 ))}
               </ul>
             ) : (
-              <p className="text-center text-xs text-brand-white/80">Drag to look around. Tap a product to see it.</p>
+              <p className="text-center text-xs text-brand-white/90 md:text-sm">Drag to look around. Tap an item to see it up close.</p>
             )}
             <nav aria-label="Areas of the store">
-              <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+              <ul className="grid grid-cols-4 gap-1.5">
                 {STORE_STOPS.map((s, i) => (
                   <li key={s.id}>
                     <button
@@ -124,8 +125,8 @@ export function Store3D() {
                       onClick={() => setStop(i)}
                       aria-current={i === stop ? "true" : undefined}
                       className={cn(
-                        "pointer-events-auto min-h-11 w-full border px-2 text-sm transition-colors",
-                        i === stop ? "border-brand-yellow bg-brand-yellow font-semibold text-brand-black" : "border-brand-white/25 bg-[#0b1b3f]/85 text-brand-white hover:border-brand-yellow",
+                        "pointer-events-auto min-h-11 w-full border px-1 text-sm transition-colors",
+                        i === stop ? "border-brand-yellow bg-brand-yellow font-semibold text-brand-black" : "border-brand-white/25 bg-[#0b1b3f]/90 text-brand-white hover:border-brand-yellow",
                       )}
                     >
                       {s.label}
@@ -138,20 +139,20 @@ export function Store3D() {
         </div>
       )}
 
+      {/* FloatingProduct leaves room for this panel, so keep its size in step with the constants there. */}
       {product && (
-        <div role="dialog" aria-modal="false" aria-labelledby="store-product-name" className="absolute inset-x-0 bottom-0 z-10 border-t-2 border-brand-yellow bg-[#0b1b3f] p-5 md:inset-y-0 md:left-auto md:right-0 md:flex md:w-[400px] md:flex-col md:justify-center md:border-l-2 md:border-t-0 md:p-8 md:pt-24">
-          <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center text-brand-white hover:text-brand-yellow md:top-24">
+        <div role="dialog" aria-modal="false" aria-labelledby="store-product-name" className="absolute inset-x-0 bottom-0 z-10 h-[54%] border-t-2 border-brand-yellow bg-[#0b1b3f] md:inset-y-0 md:left-auto md:right-0 md:h-auto md:w-[420px] md:border-l-2 md:border-t-0">
+          <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center bg-[#0b1b3f] text-brand-white hover:text-brand-yellow md:right-4 md:top-24">
             <X size={22} />
           </button>
-          <div className="flex items-center gap-4 md:block">
-            <GarmentIcon product={product} className="h-28 w-28 shrink-0 md:mx-auto md:h-60 md:w-60" />
-            <div className="pr-10 md:mt-4 md:pr-0">
-              <h2 id="store-product-name" className="font-display text-xl uppercase leading-snug text-brand-white md:text-3xl">{product.name}</h2>
-              <p className="mt-1 text-sm font-semibold text-brand-yellow">Coming soon</p>
-              <p className="mt-2 text-sm text-brand-white/80">{product.blurb} Final design may change.</p>
-            </div>
+          <div className="h-full overflow-y-auto overscroll-contain px-5 pb-6 pt-5 md:px-8 md:pt-28">
+            <h2 id="store-product-name" className="pr-12 font-display text-2xl uppercase leading-snug text-brand-white md:text-3xl">{product.name}</h2>
+            <p className="mt-1 text-sm font-semibold text-brand-yellow">Coming soon</p>
+            <p className="mt-2 text-sm text-brand-white/85">{product.blurb}</p>
+            <ProductDetails product={product} className="mt-4" />
+            <p className="mb-5 mt-2 text-xs text-brand-white/65">Details may change before the store opens.</p>
+            <NotifyForm />
           </div>
-          <div className="mt-5"><NotifyForm /></div>
         </div>
       )}
     </section>

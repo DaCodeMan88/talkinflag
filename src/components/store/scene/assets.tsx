@@ -2,10 +2,12 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { useLoader } from "@react-three/fiber";
 import * as THREE from "three";
-import { STORE_COLORS, type StoreColor } from "@/lib/store/products";
-import { blobTexture, floorTexture, garmentTexture, plusTexture, screenTexture, textTexture } from "./textures";
+import { STORE_PRODUCTS } from "@/lib/store/products";
+import { blobTexture, clothTexture, cornerTexture, foldTexture, oakTexture, plasterTexture, plusTexture, puffedGeometry, rugTexture, textTexture, washTexture } from "./textures";
 
-const FILES = ["logo-wide", "logo-stacked", "host-left", "host-right", "action-run", "field-smile", "hosts-together"].map((n) => `/store/${n}.webp`);
+const PICTURES = ["logo-wide", "host-left", "host-right", "action-run", "field-smile", "hosts-together"].map((n) => `/store/${n}.webp`);
+const FILES = [...PICTURES, ...STORE_PRODUCTS.map((p) => p.image)];
+const YELLOW = "#FDDD58";
 
 class PictureLoader extends THREE.TextureLoader {
   load(...args: Parameters<THREE.TextureLoader["load"]>) {
@@ -16,30 +18,32 @@ class PictureLoader extends THREE.TextureLoader {
   }
 }
 
-function buildAssets([logoWide, logoStacked, hostLeft, hostRight, actionRun, fieldSmile, hostsTogether]: THREE.Texture[]) {
-  const stacked = logoStacked.image as HTMLImageElement;
-  const wide = logoWide.image as HTMLImageElement;
-  const paint = (kind: "tee" | "hoodie"): Record<StoreColor, THREE.Texture> => {
-    const one = (c: StoreColor) => garmentTexture(kind, STORE_COLORS[c].hex, stacked);
-    return { black: one("black"), navy: one("navy"), yellow: one("yellow"), white: one("white") };
-  };
-  const heading = (text: string) => textTexture([{ text, color: "#FDDD58" }], 1024, 205, 130, "#0b1b3f");
-  const concrete = floorTexture("concrete");
-  concrete.repeat.set(16, 16);
-  const carpet = floorTexture("carpet");
-  carpet.repeat.set(3, 8);
+function buildAssets(files: THREE.Texture[]) {
+  const [logoWide, tikaPoster, ambraPoster, ambraRun, tikaField, together] = files;
+  const products = Object.fromEntries(
+    STORE_PRODUCTS.map((p, i) => {
+      const picture = files[PICTURES.length + i].image as HTMLImageElement;
+      return [p.id, { map: clothTexture(picture), ...puffedGeometry(picture, p.width, p.area === "beanies" ? p.width * 0.28 : 0.05, p.area === "rack") }];
+    }),
+  );
+  const plate = (name: string, number: string) => textTexture([{ text: `${name}  ${number}`, color: YELLOW }], 1024, 170, 104, "#0a0b10");
   return {
-    logoWide, logoStacked, hostLeft, hostRight, actionRun, fieldSmile, hostsTogether, concrete, carpet,
-    garments: { tee: paint("tee"), hoodie: paint("hoodie") },
-    screen: screenTexture(wide),
+    logoWide, tikaPoster, ambraPoster, ambraRun, tikaField, together, products,
+    fold: foldTexture(products["logo-tee"].map.image as HTMLCanvasElement),
+    floor: oakTexture("floor"),
+    oak: oakTexture("board"),
+    rug: rugTexture(logoWide.image as HTMLImageElement),
+    plaster: plasterTexture(),
+    corner: cornerTexture(),
+    wash: washTexture(),
     slogan: textTexture(
-      [{ text: "FLAG", color: "#fff" }, { text: "FOOTBALL.", color: "#fff" }, { text: "BIGGER", color: "#FDDD58" }, { text: "THAN A", color: "#FDDD58" }, { text: "GAME.", color: "#FDDD58" }],
+      [{ text: "FLAG", color: "#fff" }, { text: "FOOTBALL.", color: "#fff" }, { text: "BIGGER", color: YELLOW }, { text: "THAN A", color: YELLOW }, { text: "GAME.", color: YELLOW }],
       512, 860, 122, "#0b1b3f",
     ),
-    teesTitle: heading("TEES"),
-    hoodiesTitle: heading("HOODIES"),
-    capsTitle: heading("CAPS"),
-    glow: blobTexture("253,221,88"),
+    ambraPlate: plate("AMBRA", "#12"),
+    tikaPlate: plate("TIKA", "#16"),
+    togetherPlate: plate("AMBRA", "& TIKA"),
+    glow: blobTexture("255,214,140"),
     shadow: blobTexture("0,0,0"),
     plus: plusTexture(),
   };
@@ -55,8 +59,8 @@ export function useStoreAssets() {
 }
 
 export function StoreAssetsProvider({ onReady, children }: { onReady: () => void; children: ReactNode }) {
-  const pictures = useLoader(PictureLoader, FILES);
-  const assets = useMemo(() => buildAssets(pictures), [pictures]);
+  const files = useLoader(PictureLoader, FILES);
+  const assets = useMemo(() => buildAssets(files), [files]);
   useEffect(() => onReady(), [onReady]);
   return <Ctx.Provider value={assets}>{children}</Ctx.Provider>;
 }

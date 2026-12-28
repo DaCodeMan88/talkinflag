@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import type { StoreCategory } from "@/lib/store/products";
 
 function canvas(w: number, h: number) {
   const el = document.createElement("canvas");
@@ -8,22 +7,37 @@ function canvas(w: number, h: number) {
   return { el, ctx: el.getContext("2d")! };
 }
 
-function toTexture(el: HTMLCanvasElement) {
+function toTexture(el: HTMLCanvasElement, repeat?: [number, number]) {
   const t = new THREE.CanvasTexture(el);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
+  if (repeat) {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(...repeat);
+  }
   return t;
 }
 
+/** Repeatable "random" numbers, so the shop looks the same on every visit. */
+function seeded(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return s / 2147483647;
+  };
+}
+
 /** Family name of the site's heading font; next/font generates it, so read it from the page. */
-export function displayFont() {
+function displayFont() {
   return getComputedStyle(document.documentElement).getPropertyValue("--font-anton").trim() || "Impact, sans-serif";
 }
 
-export function textTexture(lines: { text: string; color: string }[], w: number, h: number, size: number, background: string) {
+export function textTexture(lines: { text: string; color: string }[], w: number, h: number, size: number, background?: string) {
   const { el, ctx } = canvas(w, h);
-  ctx.fillStyle = background;
-  ctx.fillRect(0, 0, w, h);
+  if (background) {
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, w, h);
+  }
   ctx.font = `${size}px ${displayFont()}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -36,59 +50,100 @@ export function textTexture(lines: { text: string; color: string }[], w: number,
   return toTexture(el);
 }
 
-/** Navy screen with a soft blue centre and the logo, used on the big wall display. */
-export function screenTexture(logo: CanvasImageSource & { width: number; height: number }) {
-  const { el, ctx } = canvas(1024, 512);
-  const g = ctx.createRadialGradient(512, 256, 40, 512, 256, 620);
-  g.addColorStop(0, "#2350b4");
-  g.addColorStop(1, "#081334");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 1024, 512);
-  ctx.strokeStyle = "rgba(253,221,88,0.16)";
-  ctx.lineWidth = 26;
-  for (let x = -300; x < 1200; x += 170) {
+function grain(ctx: CanvasRenderingContext2D, rand: () => number, x: number, y: number, w: number, h: number, lines: number) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  for (let i = 0; i < lines; i++) {
+    const gy = y + rand() * h;
+    const bend = (rand() - 0.5) * h * 0.35;
+    ctx.strokeStyle = rand() > 0.35 ? `rgba(70,38,14,${0.05 + rand() * 0.16})` : `rgba(255,226,180,${0.04 + rand() * 0.1})`;
+    ctx.lineWidth = 0.6 + rand() * 1.8;
     ctx.beginPath();
-    ctx.moveTo(x, 540);
-    ctx.lineTo(x + 330, -30);
+    ctx.moveTo(x, gy);
+    ctx.bezierCurveTo(x + w * 0.3, gy + bend, x + w * 0.65, gy - bend, x + w, gy + (rand() - 0.5) * 6);
     ctx.stroke();
   }
-  const w = 520;
-  const h = (logo.height / logo.width) * w;
-  ctx.drawImage(logo, 512 - w / 2, 256 - h / 2, w, h);
+  ctx.restore();
+}
+
+/** Oak: long planks for the floor, or one unbroken board for shelves and tables. */
+export function oakTexture(kind: "floor" | "board") {
+  const { el, ctx } = canvas(1024, 1024);
+  const rand = seeded(kind === "floor" ? 41 : 97);
+  if (kind === "board") {
+    ctx.fillStyle = "#b8946c";
+    ctx.fillRect(0, 0, 1024, 1024);
+    grain(ctx, rand, 0, 0, 1024, 1024, 420);
+    return toTexture(el, [1, 1]);
+  }
+  const rows = 8;
+  const rh = 1024 / rows;
+  for (let r = 0; r < rows; r++) {
+    const shift = Math.floor(rand() * 512);
+    for (const x of [shift - 1024, shift - 512, shift, shift + 512]) {
+      // Seed per plank by position so the two halves of a wrapped plank match.
+      const own = seeded(1 + r * 53 + ((((x + 1024) % 1024) / 7) | 0));
+      const light = 41 + own() * 11;
+      ctx.fillStyle = `hsl(${31 + own() * 4} ${17 + own() * 6}% ${light + 8}%)`;
+      ctx.fillRect(x, r * rh, 512, rh);
+      grain(ctx, own, x, r * rh, 512, rh, 46);
+      ctx.fillStyle = "rgba(30,16,6,0.55)";
+      ctx.fillRect(x, r * rh, 2, rh);
+    }
+    ctx.fillStyle = "rgba(30,16,6,0.55)";
+    ctx.fillRect(0, r * rh, 1024, 2);
+  }
+  return toTexture(el, [5, 5]);
+}
+
+/** Faint cloudy variation that keeps painted walls from looking like flat plastic. */
+export function plasterTexture() {
+  const { el, ctx } = canvas(512, 512);
+  const rand = seeded(7);
+  ctx.fillStyle = "#f4f4f4";
+  ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 90; i++) {
+    const x = rand() * 512, y = rand() * 512, r = 40 + rand() * 110;
+    const v = rand() > 0.5 ? 255 : 205;
+    for (const [dx, dy] of [[0, 0], [512, 0], [-512, 0], [0, 512], [0, -512]]) {
+      const g = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+      g.addColorStop(0, `rgba(${v},${v},${v},0.16)`);
+      g.addColorStop(1, `rgba(${v},${v},${v},0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 512);
+    }
+  }
+  return toTexture(el, [3, 1.4]);
+}
+
+/** Navy shop rug, marked out like a flag football field, with the logo in the middle. */
+export function rugTexture(logo: Drawable) {
+  const { el, ctx } = canvas(1024, 1024);
+  const rand = seeded(23);
+  ctx.fillStyle = "#14285c";
+  ctx.fillRect(0, 0, 1024, 1024);
+  ctx.fillStyle = "rgba(255,255,255,0.5)";
+  for (let y = 152; y < 1000; y += 144) ctx.fillRect(60, y, 904, 7);
+  for (let y = 80; y < 960; y += 29) for (const x of [96, 904]) ctx.fillRect(x, y, 24, 5);
+  ctx.strokeStyle = "#FDDD58";
+  ctx.lineWidth = 18;
+  ctx.strokeRect(34, 34, 956, 956);
+  const w = 800;
+  const h = (w * logo.height) / logo.width;
+  ctx.fillStyle = "#14285c";
+  ctx.fillRect(512 - w / 2 - 20, 512 - h / 2 - 34, w + 40, h + 68);
+  ctx.drawImage(logo, 512 - w / 2, 512 - h / 2, w, h);
+  // Woven pile.
+  for (let i = 0; i < 26000; i++) {
+    ctx.fillStyle = rand() > 0.5 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.12)";
+    ctx.fillRect(rand() * 1024, rand() * 1024, 2, 5);
+  }
   return toTexture(el);
 }
 
-function speckle(ctx: CanvasRenderingContext2D, w: number, h: number, count: number, alpha: number) {
-  for (let i = 0; i < count; i++) {
-    const v = Math.random() > 0.5 ? 255 : 0;
-    ctx.fillStyle = `rgba(${v},${v},${v},${Math.random() * alpha})`;
-    ctx.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
-  }
-}
-
-export function floorTexture(kind: "concrete" | "carpet") {
-  const { el, ctx } = canvas(512, 512);
-  if (kind === "concrete") {
-    ctx.fillStyle = "#77787c";
-    ctx.fillRect(0, 0, 512, 512);
-    speckle(ctx, 512, 512, 9000, 0.07);
-    ctx.strokeStyle = "rgba(0,0,0,0.4)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(0, 0, 512, 512);
-  } else {
-    ctx.fillStyle = "#20232d";
-    ctx.fillRect(0, 0, 512, 512);
-    for (let y = 0; y < 512; y += 4) {
-      ctx.fillStyle = `rgba(${Math.random() > 0.55 ? "150,160,190" : "0,0,0"},${Math.random() * 0.22})`;
-      ctx.fillRect(Math.random() * 300, y, 120 + Math.random() * 390, 3);
-    }
-  }
-  const t = toTexture(el);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  return t;
-}
-
-/** Soft round blob: dark for fake contact shadows, light for glow. */
+/** Soft round blob: dark for contact shadows, light for glow. */
 export function blobTexture(rgb: string) {
   const { el, ctx } = canvas(128, 128);
   const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -97,6 +152,45 @@ export function blobTexture(rgb: string) {
   g.addColorStop(1, `rgba(${rgb},0)`);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);
+  return toTexture(el);
+}
+
+/** Pool of light a ceiling spotlight leaves on a wall: bright at the top, fading down and out. */
+export function washTexture() {
+  const { el, ctx } = canvas(256, 256);
+  const img = ctx.createImageData(256, 256);
+  for (let y = 0; y < 256; y++) {
+    for (let x = 0; x < 256; x++) {
+      const v = y / 255;
+      const spread = 0.16 + v * 0.75;
+      const u = Math.abs(x / 127.5 - 1) / spread;
+      const beam = Math.max(0, 1 - u * u);
+      const fade = Math.min(1, v * 9) * Math.pow(1 - v, 1.5);
+      const i = (y * 256 + x) * 4;
+      img.data[i] = 255;
+      img.data[i + 1] = 232;
+      img.data[i + 2] = 200;
+      img.data[i + 3] = 255 * beam * beam * fade;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return toTexture(el);
+}
+
+/** Darkening where walls meet the floor and ceiling. Laid over a wall as a transparent sheet. */
+export function cornerTexture() {
+  const { el, ctx } = canvas(256, 256);
+  const edge = (x0: number, y0: number, x1: number, y1: number, a: number) => {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, `rgba(0,0,0,${a})`);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+  };
+  edge(0, 0, 0, 60, 0.55);
+  edge(0, 256, 0, 190, 0.5);
+  edge(0, 0, 26, 0, 0.45);
+  edge(256, 0, 230, 0, 0.45);
   return toTexture(el);
 }
 
@@ -115,112 +209,96 @@ export function plusTexture() {
   return toTexture(el);
 }
 
-function outline(ctx: CanvasRenderingContext2D, kind: Exclude<StoreCategory, "cap">) {
-  // Drawn in a 512 x 560 box, right half then mirrored left.
-  const right: [number, number][] =
-    kind === "tee"
-      ? [[312, 34], [400, 66], [500, 176], [430, 236], [384, 196], [388, 536]]
-      : [[318, 62], [398, 88], [456, 250], [488, 496], [424, 506], [386, 270], [390, 524]];
-  const pts = [...right, ...right.map(([x, y]) => [512 - x, y] as [number, number]).reverse()];
-  ctx.beginPath();
-  ctx.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i < pts.length; i++) {
-    const [px, py] = pts[i - 1];
-    const [x, y] = pts[i];
-    // A gentle sag between points reads as cloth rather than cut card.
-    ctx.quadraticCurveTo((px + x) / 2 + (py - y) * 0.03, (py + y) / 2 + (x - px) * 0.03, x, y);
+type Drawable = CanvasImageSource & { width: number; height: number };
+
+/**
+ * The shop photos show navy cloth as nearly black, which loses its shape in a dim room. This
+ * lifts only the dark cloth to a natural navy, folds included, and leaves the logo colours alone.
+ * Using one hue for the cloth also hides the blotchy colour noise of compressed photos.
+ */
+export function clothTexture(picture: Drawable) {
+  const { el, ctx } = canvas(picture.width, picture.height);
+  ctx.drawImage(picture, 0, 0);
+  const img = ctx.getImageData(0, 0, el.width, el.height);
+  const d = img.data;
+  const peakAt = (i: number) => Math.max(d[i], d[i + 1], d[i + 2]);
+  const sum = [0, 0, 0];
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] > 250 && peakAt(i) < 75) for (let c = 0; c < 3; c++) sum[c] += d[i + c];
   }
-  ctx.quadraticCurveTo(256, kind === "tee" ? 92 : 128, pts[0][0], pts[0][1]);
-  ctx.closePath();
+  const strongest = Math.max(...sum, 1);
+  const hue = sum.map((v) => v / strongest);
+  let total = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 250 && peakAt(i) < 75) { total += peakAt(i); n++; }
+  const gain = Math.min(1.9, Math.max(1, 60 / (total / Math.max(1, n))));
+  for (let i = 0; i < d.length; i += 4) {
+    const peak = peakAt(i);
+    const cloth = 1 - Math.min(1, Math.max(0, (peak - 75) / 60));
+    // Outlines round the logo are neutral black, not cloth, so keep them black.
+    const blue = d[i + 2] - d[i] > 6 ? cloth : 0;
+    for (let c = 0; c < 3; c++) d[i + c] = d[i + c] * (1 - blue) + peak * gain * hue[c] * blue;
+  }
+  ctx.putImageData(img, 0, 0);
+  return toTexture(el);
 }
 
-/** Paints a hanging garment, with soft folds and the logo, on a transparent background. */
-export function garmentTexture(kind: Exclude<StoreCategory, "cap">, hex: string, logo: CanvasImageSource & { width: number; height: number }) {
-  const { el, ctx } = canvas(512, 560);
-  const dark = new THREE.Color(hex).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3;
-
-  if (kind === "hoodie") {
-    ctx.fillStyle = hex;
-    ctx.beginPath();
-    ctx.ellipse(256, 74, 82, 62, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(0,0,0,0.5)";
-    ctx.beginPath();
-    ctx.ellipse(256, 82, 54, 42, 0, 0, Math.PI * 2);
-    ctx.fill();
+/** Top of a folded shirt: the printed chest, cut from the real product picture. */
+export function foldTexture(tee: Drawable) {
+  const { el, ctx } = canvas(512, 420);
+  ctx.drawImage(tee, tee.width * 0.24, tee.height * 0.15, tee.width * 0.52, tee.width * 0.52 * (420 / 512), 0, 0, 512, 420);
+  // Feather the edges so the print melts into the folded cloth.
+  ctx.globalCompositeOperation = "destination-in";
+  for (const [x, y] of [[512, 0], [0, 420]]) {
+    const g = ctx.createLinearGradient(0, 0, x, y);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(0.12, "rgba(0,0,0,1)");
+    g.addColorStop(0.88, "rgba(0,0,0,1)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 420);
   }
-
-  outline(ctx, kind);
-  ctx.fillStyle = hex;
-  ctx.fill();
-  ctx.save();
-  ctx.clip();
-
-  const side = ctx.createLinearGradient(110, 0, 402, 0);
-  side.addColorStop(0, "rgba(0,0,0,0.42)");
-  side.addColorStop(0.22, "rgba(0,0,0,0)");
-  side.addColorStop(0.42, `rgba(255,255,255,${dark ? 0.09 : 0.16})`);
-  side.addColorStop(0.78, "rgba(0,0,0,0)");
-  side.addColorStop(1, "rgba(0,0,0,0.42)");
-  ctx.fillStyle = side;
-  ctx.fillRect(0, 0, 512, 560);
-
-  // Folds: strokes drawn off-canvas so only their blurred shadows land on the cloth.
-  const fold = (x1: number, y1: number, x2: number, y2: number, light: boolean, width: number) => {
-    ctx.save();
-    ctx.shadowColor = light ? `rgba(255,255,255,${dark ? 0.16 : 0.35})` : `rgba(0,0,0,${dark ? 0.5 : 0.2})`;
-    ctx.shadowBlur = 16;
-    ctx.shadowOffsetX = 2000;
-    ctx.lineWidth = width;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(x1 - 2000, y1);
-    ctx.quadraticCurveTo((x1 + x2) / 2 - 2000 + 14, (y1 + y2) / 2, x2 - 2000, y2);
-    ctx.stroke();
-    ctx.restore();
-  };
-  fold(150, 210, 186, 520, false, 12);
-  fold(170, 230, 204, 530, true, 8);
-  fold(362, 210, 330, 520, false, 12);
-  fold(344, 240, 312, 530, true, 8);
-  fold(250, 370, 262, 540, false, 9);
-  fold(130, 90, 176, 200, false, 10);
-  fold(382, 90, 336, 200, false, 10);
-
-  if (kind === "hoodie") {
-    ctx.strokeStyle = dark ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.28)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(188, 380);
-    ctx.lineTo(324, 380);
-    ctx.lineTo(356, 446);
-    ctx.lineTo(356, 498);
-    ctx.lineTo(156, 498);
-    ctx.lineTo(156, 446);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = dark ? "#e9e7df" : "#1a1a1c";
-    for (const x of [232, 280]) {
-      ctx.beginPath();
-      ctx.moveTo(x, 116);
-      ctx.lineTo(x + (x < 256 ? -5 : 5), 186);
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
-
-  if (kind === "tee") {
-    ctx.strokeStyle = "rgba(0,0,0,0.35)";
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.moveTo(200, 36);
-    ctx.quadraticCurveTo(256, 96, 312, 36);
-    ctx.stroke();
-  }
-
-  const w = kind === "tee" ? 176 : 156;
-  const h = (logo.height / logo.width) * w;
-  ctx.drawImage(logo, 256 - w / 2, kind === "tee" ? 150 : 208, w, h);
   return toTexture(el);
+}
+
+/**
+ * Turns a flat cut-out picture into a rounded shape: a blurred copy of the outline becomes the
+ * thickness, so it swells towards the middle and closes to nothing at the edge. Garments also get
+ * soft hanging folds. Returns the front and back shells.
+ */
+export function puffedGeometry(picture: Drawable, width: number, depth: number, folds: boolean) {
+  const gw = 64;
+  const gh = Math.max(12, Math.round((gw * picture.height) / picture.width));
+  const cols = gw + 1;
+  const rows = gh + 1;
+  const { ctx } = canvas(cols, rows);
+  ctx.drawImage(picture, 0, 0, cols, rows);
+  const px = ctx.getImageData(0, 0, cols, rows).data;
+  let field = Array.from({ length: cols * rows }, (_, i) => px[i * 4 + 3] / 255);
+  // Three box blurs in a row are close to a smooth one, and work in every browser.
+  const blur = (src: number[], r: number) => src.map((_, i) => {
+    const x = i % cols, y = Math.floor(i / cols);
+    let sum = 0;
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && ny >= 0 && nx < cols && ny < rows) sum += src[ny * cols + nx];
+    }
+    return sum / (2 * r + 1) ** 2;
+  });
+  for (let i = 0; i < 3; i++) field = blur(field, 3);
+  const h = (width * picture.height) / picture.width;
+  const shell = (sign: 1 | -1) => {
+    const g = new THREE.PlaneGeometry(width, h, gw, gh);
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const t = Math.min(1, Math.max(0, (field[i] - 0.45) / 0.5));
+      const round = Math.sin((t * Math.PI) / 2);
+      const u = pos.getX(i) / width;
+      const v = pos.getY(i) / h;
+      const drape = folds ? (Math.sin(u * 34 + v * 5) * 0.6 + Math.sin(u * 19 - v * 9 + 1) * 0.4) * 0.011 * round * (0.55 - v) : 0;
+      pos.setZ(i, sign > 0 ? 0.004 + depth * round + drape : -depth * 0.3 * round);
+    }
+    g.computeVertexNormals();
+    return g;
+  };
+  return { front: shell(1), back: shell(-1), height: h };
 }

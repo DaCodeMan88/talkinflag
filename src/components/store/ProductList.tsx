@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { ListProduct } from "@/lib/store/products";
-import { GarmentIcon } from "./GarmentIcon";
 import { NotifyForm } from "./NotifyForm";
+import { ProductDetails } from "./ProductDetails";
 
 export function ProductList({ products }: { products: ListProduct[] }) {
   return (
@@ -10,23 +10,27 @@ export function ProductList({ products }: { products: ListProduct[] }) {
         <div className="mb-10 grid gap-6 md:grid-cols-2 md:items-end">
           <div>
             <h2 id="products-heading" className="font-display text-4xl uppercase tracking-widest text-brand-white md:text-5xl">Everything in store</h2>
-            <p className="mt-3 text-brand-white/70">Designs are still being finalized. Nothing is on sale yet.</p>
+            <p className="mt-3 text-brand-white/70">Nothing is on sale here yet, and details may change before we open.</p>
           </div>
           <NotifyForm />
         </div>
-        <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <ul className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {products.map((p) => (
             <li key={p.id} className="border border-brand-white/10 bg-[#0b1b3f]">
-              <div className="relative flex aspect-square items-center justify-center bg-[radial-gradient(circle_at_50%_40%,#2a4c9c,#0b1b3f_75%)]">
-                {p.sample ? (
-                  <GarmentIcon product={p.sample} className="h-3/4 w-3/4" />
-                ) : p.image ? (
-                  <Image src={p.image} alt={p.name} fill className="object-cover" sizes="(max-width: 1024px) 50vw, 25vw" />
-                ) : null}
+              <div className="relative aspect-[4/3] bg-[radial-gradient(circle_at_50%_40%,#f6f0e6,#d9cfbf)]">
+                {p.image && (
+                  <Image src={p.image} alt={p.name} fill className={p.product ? "object-contain p-6" : "object-cover"} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
+                )}
               </div>
-              <div className="p-3 sm:p-4">
-                <h3 className="font-display text-sm uppercase leading-snug text-brand-white sm:text-base">{p.name}</h3>
+              <div className="p-4 sm:p-5">
+                <h3 className="font-display text-lg uppercase leading-snug text-brand-white">{p.name}</h3>
                 <p className="mt-1 text-sm text-brand-yellow">{p.price ?? "Coming soon"}</p>
+                {p.product && (
+                  <>
+                    <p className="mt-2 text-sm text-brand-white/80">{p.product.blurb}</p>
+                    <ProductDetails product={p.product} className="mt-3" />
+                  </>
+                )}
               </div>
             </li>
           ))}

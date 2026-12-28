@@ -13,6 +13,7 @@ const navLinks = [
   { label: "Coaches", href: "/coaches" },
   { label: "Scouts", href: "/scouts/apply" },
   { label: "Podcast", href: "/podcast" },
+  { label: "Shop", href: "/merch" },
   { label: "About", href: "/about" },
 ];
 
@@ -90,7 +91,7 @@ export function Nav() {
             <Logo variant="horizontal" size="sm" />
 
             {/* Desktop links */}
-            <div className="hidden md:flex items-center gap-8">
+            <div className="hidden md:flex items-center gap-4 lg:gap-6 xl:gap-8">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href || pathname.startsWith(link.href + "/");
                 return (

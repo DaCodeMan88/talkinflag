@@ -9,7 +9,7 @@ export const revalidate = 3600;
 
 export const metadata = buildMetadata({
   title: "Merch | Talkin Flag — Official Store",
-  description: "Walk through the Talkin Flag store in 3D. Tees, hoodies and caps, coming soon.",
+  description: "Walk through the Talkin Flag store in 3D. T-shirts, hoodies, sweatshirts and beanies, coming soon.",
   path: "/merch",
 });
 

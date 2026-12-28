@@ -12,6 +12,9 @@ const config: NextConfig = {
       { source: "/plays/week/:week", destination: "/players", permanent: true },
       { source: "/athletes/featured", destination: "/players", permanent: true },
       { source: "/athletes", destination: "/players", permanent: true },
+      // The store lives at /merch. Temporary, so /shop or /store can become real pages later.
+      { source: "/shop", destination: "/merch", permanent: false },
+      { source: "/store", destination: "/merch", permanent: false },
     ];
   },
   experimental: {
