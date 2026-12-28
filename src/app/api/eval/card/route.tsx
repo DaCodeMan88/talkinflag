@@ -117,7 +117,7 @@ export async function GET(req: Request) {
   const axes = DIMENSION_KEYS.map((k) => DIMENSION_LABELS[k].split(" ")[0]);
   const member = DIMENSION_KEYS.map((k) => fp[k] ?? 0);
   const ideal = DIMENSION_KEYS.map((k) => reference[`dim.${k}`] ?? 0);
-  const top3 = [...DIMENSION_KEYS].sort((a, b) => fp[b] - fp[a]).slice(0, 3);
+  const top3 = DIMENSION_KEYS.toSorted((a, b) => fp[b] - fp[a]).slice(0, 3);
 
   const pad = isStory ? 100 : 80;
   const radarSize = isStory ? 700 : 600;

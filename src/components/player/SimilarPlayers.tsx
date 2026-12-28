@@ -29,7 +29,7 @@ export default async function SimilarPlayers({ playerId }: { playerId: string })
     .in("id", ids);
   if (!players || players.length === 0) return null;
 
-  const ordered = [...players].sort(
+  const ordered = players.toSorted(
     (a, b) => (distById.get(a.id) ?? 0) - (distById.get(b.id) ?? 0)
   );
 

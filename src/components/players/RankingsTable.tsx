@@ -23,7 +23,7 @@ export function RankingsTable({
     (p) => p.ranking_national != null && cohortForLevel(p.level) === cohort,
   );
   if (ranked.length === 0) return null;
-  const sorted = [...ranked].sort(
+  const sorted = ranked.toSorted(
     (a, b) => (a.ranking_national ?? 0) - (b.ranking_national ?? 0),
   );
 
