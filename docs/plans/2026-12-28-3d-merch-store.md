@@ -51,6 +51,13 @@ Found in the owner's saved links (older saves, not added 2026-12-28). Audio not 
 First product line is **Talkin Flag's own merch**. Other sites are out of scope for now.
 - (more links may be coming from the owner)
 
+## Owner decisions, 2026-12-28 (after the links)
+- **Racks:** style them like the hoodie store video (link 5): a clean, evenly spaced row of garments on hangers that slides past, not a crowded rail. This replaces the earlier idea of using it only in the list view.
+- **Tap an item:** it floats forward (link 3) and lists its details: material, weight, fit, sizes, colors, care, where it is made, shipping. Use the supplier's real data; hide a line when the detail is unknown. Never guess a material.
+- **Product testing:** run the "Will this product sell?" checklist on products for athletes before listing them: read bad reviews for repeated complaints, spot trends, pick a keen niche, check margins, then test with three short videos.
+- **Jersey numbers:** Ambra is #12, Tika is #16.
+- **Not confirmed yet:** the shutter opening, and the go-ahead to build.
+
 ## What was built
 - `src/app/merch/page.tsx`: the 3D store, then a normal product list underneath (search engines, screen readers, devices without 3D).
 - `src/components/store/Store3D.tsx`: page controls, product panel, loading and no-3D states.
@@ -62,7 +69,7 @@ First product line is **Talkin Flag's own merch**. Other sites are out of scope 
 
 **Known limits:** products are concepts with no prices. Real Printful products would replace the samples in the list, but not yet on the 3D shelves. Speed has not been measured on a real phone.
 
-**Host names:** the pictures carry no individual names, because the site disagrees with itself. The homepage code labels #16 as Ambra and #12 as Tika, while `ambra.jpg` shows #12 and `tika.jpg` shows #16. Owner to confirm.
+**Host names:** Ambra is #12 and Tika is #16 (confirmed by the owner). `ambra.jpg` and `tika.jpg` were already right; the homepage photo descriptions were swapped and are corrected on this branch. The store pictures can now carry names.
 
 ## Design
 - **Colors:** black `#000000` ceiling and fixtures, yellow `#FDDD58` light trim and price tags, navy (suggested `#0B1B3F`) walls, white logo and product text.
