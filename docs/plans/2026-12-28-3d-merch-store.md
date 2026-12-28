@@ -24,11 +24,16 @@
 - **Do not take from it:** partner or sportswear logos (check the mannequins' clothing too), or its flag logo, which is not the site's logo. Use `public/logo-horizontal.png`.
 
 ## Instagram inspiration
-1. https://www.instagram.com/reel/DcJitRUOjdo/ (marc.kaz). Caption read, video not seen.
+1. https://www.instagram.com/reel/DcJitRUOjdo/ (marc.kaz). Caption and video frames checked. It is a talking-head explainer, nothing visual to borrow.
    - **About:** Lunar (https://github.com/lunarphp/lunar), a free, open-source store backend for Laravel: products, orders, staff and an admin panel, with the storefront left up to you.
    - **Fit:** the idea fits (custom storefront, ready-made backend). The tool itself is PHP/Laravel, and this site is Next.js on Vercel, so it would need its own separate server.
    - **Suggested instead:** Printful for products and shipping plus Stripe for payment, both already started in this repo. Not decided; owner to confirm.
-- (more links coming from the owner)
+2. https://www.instagram.com/reel/DfxhzSszu0y/ (phantasticbrian). 54 s, no caption. On-screen text and frames checked, audio not heard.
+   - **About:** a promo for "Branded Dropshipping", a pack of 15 Claude skills said to find products, make video ads, ship orders, answer customers and clone other stores. Viewers comment "DROPSHIP" to get the setup.
+   - **Worth borrowing:** the look (bright toy-like 3D world, fast camera moves, bold labels) and two ideas: turning product photos into short promo videos, and drafting replies to customer questions.
+   - **Leave out:** cloning other stores (copyright and trademark risk) and the sales claims, which the video does not back up. The skill pack has not been reviewed; do not install it without reading it first.
+   - **To confirm with the owner:** was it the visual style or the automation they liked?
+- (more links may be coming from the owner)
 
 ## What was built
 - `src/app/merch/page.tsx`: the 3D store, then a normal product list underneath (search engines, screen readers, devices without 3D).
