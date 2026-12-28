@@ -44,7 +44,7 @@ export default async function BlogPage({
     .sort((a, b) => (categoryCounts[b] ?? 0) - (categoryCounts[a] ?? 0));
 
   // Sort all posts by date descending (newest first) — loader already sorts, but keep defensive
-  const sortedPosts = [...records].sort(
+  const sortedPosts = records.toSorted(
     (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
   );
 

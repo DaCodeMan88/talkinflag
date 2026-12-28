@@ -339,7 +339,7 @@ export default function IQQuizRunner({
         {/* Per-domain breakdown — only when the bank carries domains. */}
         {scored.domains.length > 0 && (() => {
           const weakest = new Set(
-            [...scored.domains].sort((a, b) => a.pct - b.pct).slice(0, 2).map((d) => d.domain)
+            scored.domains.toSorted((a, b) => a.pct - b.pct).slice(0, 2).map((d) => d.domain)
           );
           const prettify = (s: string) =>
             s.split(/[-_]/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");

@@ -48,7 +48,7 @@ const ROLE_LABELS: Record<string, string> = {
 function estimateSecondsLeft(times: number[], remaining: number): number {
   if (remaining <= 0) return 0;
   if (times.length === 0) return remaining * 6;
-  const sorted = [...times].sort((a, b) => a - b);
+  const sorted = times.toSorted((a, b) => a - b);
   const median = sorted[Math.floor(sorted.length / 2)];
   return Math.round((remaining * median) / 1000);
 }
