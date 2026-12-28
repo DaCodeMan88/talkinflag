@@ -35,6 +35,20 @@
    - **Worth borrowing:** the look (bright toy-like 3D world, fast camera moves, bold labels) and two ideas: turning product photos into short promo videos, and drafting replies to customer questions.
    - **Leave out:** cloning other stores (copyright and trademark risk) and the sales claims, which the video does not back up. The skill pack has not been reviewed; do not install it without reading it first.
    - **Owner says:** the interest is the automation, specifically finding products to sell. Not the cartoon look.
+
+Found in the owner's saved links (older saves, not added 2026-12-28). Audio not heard.
+
+3. **Best match:** https://www.instagram.com/reel/Df_LBMixDoM/ (jerrythewebdev). Video frames checked. A dark, rainy street with a closed shutter and a "Drop 07" sign; the shutter lifts and you enter a warm, realistic shop with a clothing rack and shoe shelves. Clicking an item floats it to the front with color dots and "Add to bag" while the shop stays behind it.
+   - **Proposed for us:** the shutter opening, warm realistic light, the floating product view with color choices, and named drops.
+4. https://www.instagram.com/reel/DfTSlKLtYue/ (tmvdesignstudio). Cover image and saved description only. Makes realistic pictures of the shop interior and each garment first, then builds the clickable store from them.
+   - **Proposed for us:** the picture-first method, to get past the drawn-in-code look. Product pictures must match what is really sold.
+5. https://www.instagram.com/reel/DfRpwCcRys6/ (vibe_code). Video frames checked. A clean hoodie store built from a downloadable template kit (price and terms not checked); garments slide past in a row, and outfits are shown on models.
+   - **Proposed for us:** the sliding row, for the simple list view. Skip the kit.
+6. https://www.instagram.com/reel/DXM0eSwMEJP/ (devbymansi). Cover image and saved description only. A 3D shoe wall with filters.
+   - **Proposed for us:** filters, once there are enough products to need them.
+- Product picking: https://www.instagram.com/reel/DfRaGK0AOmA/ (saved description only). Read bad reviews, spot trends, pick a keen niche, check margins, test with three short videos.
+
+First product line is **Talkin Flag's own merch**. Other sites are out of scope for now.
 - (more links may be coming from the owner)
 
 ## What was built
