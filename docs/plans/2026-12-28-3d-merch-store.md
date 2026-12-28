@@ -39,7 +39,7 @@
 Found in the owner's saved links (older saves, not added 2026-12-28). Audio not heard.
 
 3. **Best match:** https://www.instagram.com/reel/Df_LBMixDoM/ (jerrythewebdev). Video frames checked. A dark, rainy street with a closed shutter and a "Drop 07" sign; the shutter lifts and you enter a warm, realistic shop with a clothing rack and shoe shelves. Clicking an item floats it to the front with color dots and "Add to bag" while the shop stays behind it.
-   - **Proposed for us:** the shutter opening, warm realistic light, the floating product view with color choices, and named drops.
+   - **Proposed for us:** warm realistic light, the floating product view with color choices, and named drops.
 4. https://www.instagram.com/reel/DfTSlKLtYue/ (tmvdesignstudio). Cover image and saved description only. Makes realistic pictures of the shop interior and each garment first, then builds the clickable store from them.
    - **Proposed for us:** the picture-first method, to get past the drawn-in-code look. Product pictures must match what is really sold.
 5. https://www.instagram.com/reel/DfRpwCcRys6/ (vibe_code). Video frames checked. A clean hoodie store built from a downloadable template kit (price and terms not checked); garments slide past in a row, and outfits are shown on models.
@@ -56,7 +56,27 @@ First product line is **Talkin Flag's own merch**. Other sites are out of scope 
 - **Tap an item:** it floats forward (link 3) and lists its details: material, weight, fit, sizes, colors, care, where it is made, shipping. Use the supplier's real data; hide a line when the detail is unknown. Never guess a material.
 - **Product testing:** run the "Will this product sell?" checklist on products for athletes before listing them: read bad reviews for repeated complaints, spot trends, pick a keen niche, check margins, then test with three short videos.
 - **Jersey numbers:** Ambra is #12, Tika is #16.
-- **Not confirmed yet:** the shutter opening, and the go-ahead to build.
+- **Entrance:** no shutter, no storefront, no intro. Any Shop, Merch or Store link drops the visitor straight inside, facing in. The current draft starts at the `entrance` stop outside; start at `floor` instead.
+- **Not confirmed yet:** the go-ahead to build.
+
+## Existing Talkin Flag merch (found 2026-12-28, still on sale)
+Page: https://www.footballamerica.co.uk/en/541-talkin-balls-apparel (Football America UK). 17 items: 8 Talkin Flag, 8 Talkin Balls, 1 other. All Talkin Flag items are navy with the yellow and white logo. Prices are what the site showed to this session and may exclude UK VAT.
+
+| Item | Price shown | Sizes | Material listed |
+|---|---|---|---|
+| Printed cotton t-shirt | £13.33 | S to 5XL | 100% ringspun cotton |
+| Printed cotton sweatshirt | £20.83 | S to 4XL | 80% ringspun cotton, 20% polyester |
+| Printed cotton hoodie | £23.33 | S to 5XL | 80% ringspun cotton, 20% polyester |
+| Embroidered cotton hoodie | £23.33 | S to 5XL | 80% ringspun cotton, 20% polyester |
+| Embroidered Flexfit cap | £20.83 | S/M, L/XL | not fully listed |
+| Embroidered beanie | £12.50 | one size | double-layer knit |
+| Nike embroidered t-shirt | £29.17 | S to 2XL | 100% recycled polyester |
+| Nike embroidered 1/4 zip | £45.83 | S to 3XL | sweat-wicking, blend not listed |
+
+- Gridiron Supply Co (https://gridironsupplyco.co.uk) sells four Talkin Balls items and no Talkin Flag items.
+- **Use for the store:** the product range and the logo placement (large print on the chest, small embroidery on the left chest). Make our own product pictures, or get permission to use theirs.
+- **Leave out for now:** the two Nike items, because of the no-partner-logos rule.
+- **Owner to confirm:** who owns the logo artwork, whether that shop stays open, and whether our store links to it or replaces it.
 
 ## What was built
 - `src/app/merch/page.tsx`: the 3D store, then a normal product list underneath (search engines, screen readers, devices without 3D).
@@ -73,7 +93,7 @@ First product line is **Talkin Flag's own merch**. Other sites are out of scope 
 
 ## Design
 - **Colors:** black `#000000` ceiling and fixtures, yellow `#FDDD58` light trim and price tags, navy (suggested `#0B1B3F`) walls, white logo and product text.
-- **Flow:** start outside the storefront, enter, then move between stops: rack wall, folded tables, cap shelves, checkout counter.
+- **Flow:** start inside, facing in, then move between stops: rack wall, folded tables, cap shelves, checkout counter.
 - **Movement:** drag to look, tap a stop to glide there, tap a product to open its details. No game-style controls, so it works with a thumb.
 - **Product panel:** ordinary HTML over the scene (photo, name, price, sizes, button), so it is readable and accessible.
 - **Fallback:** a normal product grid for search engines, screen readers, reduced-motion users and devices without WebGL, plus an always-visible "View as list" switch.
