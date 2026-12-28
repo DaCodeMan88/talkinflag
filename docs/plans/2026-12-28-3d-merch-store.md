@@ -13,6 +13,8 @@
 - **No partner logos** anywhere.
 - **Both color schemes together:** black, yellow, navy and white.
 - **Photos of Ambra and Tika** in the store.
+- **Realistic, not cartoon.** The store should have its own personality that reflects the Talkin Flag brand.
+- **Help finding products** to sell, by automation. Scope to be agreed; nothing built.
 - Instagram links about shopping experiences are coming as further inspiration (add them below).
 
 ## Reference image
@@ -32,7 +34,7 @@
    - **About:** a promo for "Branded Dropshipping", a pack of 15 Claude skills said to find products, make video ads, ship orders, answer customers and clone other stores. Viewers comment "DROPSHIP" to get the setup.
    - **Worth borrowing:** the look (bright toy-like 3D world, fast camera moves, bold labels) and two ideas: turning product photos into short promo videos, and drafting replies to customer questions.
    - **Leave out:** cloning other stores (copyright and trademark risk) and the sales claims, which the video does not back up. The skill pack has not been reviewed; do not install it without reading it first.
-   - **To confirm with the owner:** was it the visual style or the automation they liked?
+   - **Owner says:** the interest is the automation, specifically finding products to sell. Not the cartoon look.
 - (more links may be coming from the owner)
 
 ## What was built
