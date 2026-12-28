@@ -171,7 +171,7 @@ export function HeroContent({ latestEpisode, episodeCount }: HeroContentProps) {
 
       {/* Title row — twins flank the headline inline */}
       <div ref={twinsRef} style={fadeIn(0.4)} className="flex items-center justify-center gap-0">
-        {/* Ambra (#16) — gazes right toward text */}
+        {/* Tika (#16) — gazes right toward text */}
         <div
           className="block shrink-0 select-none pointer-events-none"
           style={{
@@ -181,7 +181,7 @@ export function HeroContent({ latestEpisode, episodeCount }: HeroContentProps) {
         >
           <Image
             src="/twin-left.png"
-            alt="Ambra Marcucci"
+            alt="Tika Marcucci"
             width={768}
             height={2048}
             className="h-[7.5rem] sm:h-[12rem] md:h-[20rem] lg:h-[24rem] w-auto object-contain"
@@ -199,7 +199,7 @@ export function HeroContent({ latestEpisode, episodeCount }: HeroContentProps) {
           </span>
         </h1>
 
-        {/* Tika (#12) — gazes left toward text */}
+        {/* Ambra (#12) — gazes left toward text */}
         <div
           className="block shrink-0 select-none pointer-events-none"
           style={{
@@ -209,7 +209,7 @@ export function HeroContent({ latestEpisode, episodeCount }: HeroContentProps) {
         >
           <Image
             src="/twin-right.png"
-            alt="Tika Marcucci"
+            alt="Ambra Marcucci"
             width={768}
             height={2048}
             className="h-[7.5rem] sm:h-[12rem] md:h-[20rem] lg:h-[24rem] w-auto object-contain"
