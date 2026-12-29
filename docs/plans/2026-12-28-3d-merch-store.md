@@ -1,6 +1,6 @@
 # 3D Merch Store: brief and build plan
 
-**Status:** The second version is LIVE at /merch (2026-12-28). The third version (360 view, sample displays, big screen) is on the branch and waits for the owner to approve going live.
+**Status:** The third version (360 view, sample displays, big screen) is LIVE at /merch, approved by the owner on 2026-12-28. Not yet checked on a real iPhone.
 
 **Branch:** `claude/hopeful-fermat-9561zh`
 
