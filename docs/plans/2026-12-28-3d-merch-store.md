@@ -79,7 +79,7 @@ Page: https://www.footballamerica.co.uk/en/541-talkin-balls-apparel (Football Am
 - Gridiron Supply Co (https://gridironsupplyco.co.uk) sells four Talkin Balls items and no Talkin Flag items.
 - **Use for the store:** the product range and the logo placement (large print on the chest, small embroidery on the left chest). Make our own product pictures, or get permission to use theirs.
 - **Leave out for now:** the two Nike items, because of the no-partner-logos rule.
-- **Owner to confirm:** who owns the logo artwork, whether that shop stays open, and whether our store links to it or replaces it.
+- **Settled by the owner (2026-12-28):** our store does not link to that shop, and brand ownership is already decided. Do not raise either again.
 
 ## What was built (second version)
 - **Arrival:** `/merch` opens inside the shop, facing in. No storefront or intro. The main menu has a "Shop" link; `/shop` and `/store` go to the same page.
@@ -119,5 +119,3 @@ The owner asked for a full 360 view, artifacts, sponsors on the walls and a vide
 
 ## Open questions for the owner
 1. Printful (code is already started) or Printify?
-2. Should the store link to the Football America UK shop until then, or stay on "Notify me"?
-3. Who owns the logo artwork on the existing items?
