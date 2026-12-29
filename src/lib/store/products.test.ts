@@ -1,11 +1,18 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  RACK_PRODUCTS, RACK_SLOTS, RACK_SPACING, STORE_PRODUCTS, STORE_STOPS,
-  fovForAspect, getStoreProduct, rackProductAt, rackSlotX, shortestTurn, toListProducts, walkSpot,
+  BEST_SELLER_IDS, RACK_PRODUCTS, RACK_SLOTS, RACK_SPACING, STORE_PRODUCTS, STORE_STOPS,
+  fovForAspect, getStoreProduct, productsAt, rackProductAt, rackSlotX, shortestTurn, toListProducts, walkSpot,
 } from "./products";
 import { EXHIBITS, REEL, getExhibit } from "./exhibits";
+
+/** Reads the canvas size from a WebP file with transparency. */
+function webpSize(file: string): [number, number] {
+  const b = readFileSync(file);
+  expect(b.toString("latin1", 12, 16)).toBe("VP8X");
+  return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+}
 
 describe("store products", () => {
   it("have unique ids and can be looked up", () => {
@@ -23,6 +30,16 @@ describe("store products", () => {
   it("all hang or sit somewhere the shopper can walk to", () => {
     const stops = STORE_STOPS.map((s) => s.id);
     for (const p of STORE_PRODUCTS) expect(stops).toContain(p.area);
+  });
+  it("can all be reached with the buttons, not only by tapping the 3D shop", () => {
+    const offered = STORE_STOPS.flatMap((s) => (s.id === "rack" ? RACK_PRODUCTS : productsAt(s.id)));
+    for (const p of STORE_PRODUCTS) expect(offered).toContain(p);
+    expect(productsAt("bestsellers")).toHaveLength(BEST_SELLER_IDS.length);
+    expect(productsAt("bestsellers").every(Boolean)).toBe(true);
+    expect(productsAt("hosts")).toEqual([]);
+  });
+  it("list the real size of each picture", () => {
+    for (const p of STORE_PRODUCTS) expect(webpSize(join(process.cwd(), "public", p.image))).toEqual(p.size);
   });
 });
 
@@ -52,12 +69,13 @@ describe("walking around", () => {
   it("goes where you tap when the floor is clear", () => {
     expect(walkSpot(0, 1)).toEqual([0, 1]);
   });
-  it("keeps you inside the walls and out of the tables", () => {
+  it("keeps you inside the walls and out of the counters and racks", () => {
     expect(walkSpot(99, -99)).toEqual([3.6, -3.2]);
     for (let x = -5; x <= 5; x += 0.25) for (let z = -5.5; z <= 7.5; z += 0.25) {
       const spot = walkSpot(x, z);
       expect(walkSpot(...spot)).toEqual(spot);
       expect(Math.abs(spot[0]) > 1.1 && Math.abs(spot[0]) < 3.4 && spot[1] > 0 && spot[1] < 2.4).toBe(false);
+      expect(Math.abs(spot[0]) > 1.35 && Math.abs(spot[0]) < 3.4 && spot[1] > -3.6 && spot[1] < -1.65).toBe(false);
     }
   });
   it("every stop is somewhere you could also walk to", () => {

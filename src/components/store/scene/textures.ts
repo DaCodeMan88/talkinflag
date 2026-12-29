@@ -291,6 +291,16 @@ export function clothTexture(picture: Drawable) {
   return toTexture(el);
 }
 
+/** The back of a product: the same outline in one flat color. */
+export function plainTexture(picture: Drawable, color: string) {
+  const { el, ctx } = canvas(Math.round(picture.width / 2), Math.round(picture.height / 2));
+  ctx.drawImage(picture, 0, 0, el.width, el.height);
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, el.width, el.height);
+  return toTexture(el);
+}
+
 /** Top of a folded shirt: the printed chest, cut from the real product picture. */
 export function foldTexture(tee: Drawable) {
   const { el, ctx } = canvas(512, 420);
@@ -312,10 +322,9 @@ export function foldTexture(tee: Drawable) {
 /**
  * Turns a flat cut-out picture into a rounded shape: a blurred copy of the outline becomes the
  * thickness, so it swells towards the middle and closes to nothing at the edge. Garments also get
- * soft hanging folds. Returns the front and back shells.
+ * soft hanging folds. A smaller `gw` makes a lighter shape for items seen from further away. Returns the front and back shells.
  */
-export function puffedGeometry(picture: Drawable, width: number, depth: number, folds: boolean) {
-  const gw = 64;
+export function puffedGeometry(picture: Drawable, width: number, depth: number, folds: boolean, gw = 64) {
   const gh = Math.max(12, Math.round((gw * picture.height) / picture.width));
   const cols = gw + 1;
   const rows = gh + 1;
@@ -333,7 +342,7 @@ export function puffedGeometry(picture: Drawable, width: number, depth: number, 
     }
     return sum / (2 * r + 1) ** 2;
   });
-  for (let i = 0; i < 3; i++) field = blur(field, 3);
+  for (let i = 0; i < 3; i++) field = blur(field, Math.max(1, Math.round(gw / 21)));
   const h = (width * picture.height) / picture.width;
   const shell = (sign: 1 | -1) => {
     const g = new THREE.PlaneGeometry(width, h, gw, gh);

@@ -4,12 +4,11 @@ import { Billboard } from "@react-three/drei";
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { useStoreAssets } from "./assets";
+import { CLOTH, useStoreAssets } from "./assets";
 
 export type V3 = [number, number, number];
 /** Light-strip gold: warmer than the brand yellow, which turns lime when it is this bright. */
 const GOLD = "#ffc53d";
-const CLOTH = "#1a2147";
 
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
 const foldGeo = new RoundedBoxGeometry(0.38, 0.05, 0.31, 3, 0.022);
@@ -154,24 +153,65 @@ export function Tappable({ onTap, marker, children }: { onTap: (point: THREE.Vec
   );
 }
 
+/** Front of a product. Navy needs help to be seen in a dim room; light colors would glow with the same treatment. */
+function FrontMaterial({ id }: { id: string }) {
+  const { map, cloth } = useStoreAssets().products[id];
+  // Sheen is the soft light cloth catches at its edges; without it navy turns into a black hole.
+  return cloth === "navy" || cloth === "black"
+    ? <meshPhysicalMaterial map={map} emissiveMap={map} emissive="#ffffff" emissiveIntensity={0.42} sheen={0.35} sheenColor="#8fa0dc" sheenRoughness={0.6} alphaTest={0.5} alphaToCoverage roughness={0.9} side={THREE.DoubleSide} />
+    : <meshStandardMaterial map={map} emissiveMap={map} emissive="#ffffff" emissiveIntensity={cloth === "white" ? 0.34 : 0.25} color={cloth === "white" ? "#dfe5f2" : "#ffffff"} alphaTest={0.5} alphaToCoverage roughness={0.92} side={THREE.DoubleSide} />;
+}
+
+function BackMaterial({ id }: { id: string }) {
+  return <meshStandardMaterial map={useStoreAssets().products[id].reverse} color="#c9cbd4" alphaTest={0.5} roughness={1} side={THREE.DoubleSide} />;
+}
+
 /** A real product: its picture wrapped over a rounded shape, centred on its own middle. */
 export function Product({ id }: { id: string }) {
   const p = useStoreAssets().products[id];
   return (
     <>
-      <mesh geometry={p.front} castShadow>
-        {/* Sheen is the soft light cloth catches at its edges; without it navy turns into a black hole. */}
-        <meshPhysicalMaterial map={p.map} emissiveMap={p.map} emissive="#ffffff" emissiveIntensity={0.42} sheen={0.35} sheenColor="#8fa0dc" sheenRoughness={0.6} alphaTest={0.5} alphaToCoverage roughness={0.9} side={THREE.DoubleSide} />
-      </mesh>
-      <mesh geometry={p.back}>
-        <meshStandardMaterial map={p.map} color="#8d93a8" alphaTest={0.5} roughness={1} side={THREE.DoubleSide} />
-      </mesh>
+      <mesh geometry={p.front} castShadow><FrontMaterial id={id} /></mesh>
+      <mesh geometry={p.back}><BackMaterial id={id} /></mesh>
+    </>
+  );
+}
+
+/** Many copies of one product, drawn together. Each placement is the middle of the product. */
+export function ProductCopies({ id, items }: { id: string; items: Placement[] }) {
+  const { lite } = useStoreAssets().products[id];
+  return (
+    <>
+      <Copies items={items} geometry={lite.front} shadows><FrontMaterial id={id} /></Copies>
+      <Copies items={items} geometry={lite.back}><BackMaterial id={id} /></Copies>
     </>
   );
 }
 
 const hookGeo = new THREE.TorusGeometry(0.03, 0.0045, 8, 18, Math.PI * 1.35);
 const stemGeo = new THREE.CylinderGeometry(0.0045, 0.0045, 0.1, 8);
+
+/** Clothes on hangers along a rail of any shape. Each placement is where the hook sits; `turn` faces the garment. */
+export function HangingRow({ items, scale = 1, onPick }: { items: { id: string; p: V3; turn: number }[]; scale?: number; onPick: (id: string, from: THREE.Vector3) => void }) {
+  const { products } = useStoreAssets();
+  const groups = useMemo(() => {
+    const byId = new Map<string, Placement[]>();
+    for (const { id, p, turn } of items) {
+      const middle = p[1] - 0.1 - (products[id].height * scale) / 2;
+      byId.set(id, [...(byId.get(id) ?? []), { p: [p[0], middle, p[2]], r: [0, turn, 0], s: [scale, scale, scale] }]);
+    }
+    return [...byId];
+  }, [items, products, scale]);
+  const hooks = useMemo<Placement[]>(() => items.map(({ p, turn }) => ({ p: [p[0], p[1] - 0.01, p[2]], r: [0, turn + Math.PI / 2, 0] })), [items]);
+  const stems = useMemo<Placement[]>(() => items.map(({ p }) => ({ p: [p[0], p[1] - 0.09, p[2]] })), [items]);
+  return (
+    <>
+      <Copies items={hooks} geometry={hookGeo}><meshStandardMaterial color="#d9d9de" metalness={0.95} roughness={0.25} /></Copies>
+      <Copies items={stems} geometry={stemGeo}><meshStandardMaterial color="#d9d9de" metalness={0.95} roughness={0.25} /></Copies>
+      {groups.map(([id, places]) => <Tappable key={id} onTap={(from) => onPick(id, from)}><ProductCopies id={id} items={places} /></Tappable>)}
+    </>
+  );
+}
 
 /** A garment on a hanger. The origin is the point where the hook sits on the rail. */
 export function Hanging({ id }: { id: string }) {
@@ -186,8 +226,10 @@ export function Hanging({ id }: { id: string }) {
 }
 
 /** A neat pile of folded shirts, print side up. */
-export function FoldedStack({ position, count = 5, turn = 0 }: { position: V3; count?: number; turn?: number }) {
-  const { fold } = useStoreAssets();
+export function FoldedStack({ id = "logo-tee", position, count = 5, turn = 0 }: { id?: string; position: V3; count?: number; turn?: number }) {
+  const { folds, products } = useStoreAssets();
+  const fold = folds[id];
+  const cloth = products[id].cloth ?? "navy";
   const items = useMemo(
     () => Array.from({ length: count }, (_, i): Placement => ({ p: [((i * 5) % 3) * 0.004 - 0.004, 0.026 + i * 0.047, ((i * 7) % 3) * 0.005], r: [0, (((i * 11) % 5) - 2) * 0.014, 0] })),
     [count],
@@ -196,7 +238,7 @@ export function FoldedStack({ position, count = 5, turn = 0 }: { position: V3; c
     <group position={position} rotation={[0, turn, 0]}>
       <Sheet kind="shadow" position={[0, 0.004, 0.01]} rotation={FLAT} size={[0.6, 0.5]} opacity={0.55} />
       <Copies items={items} geometry={foldGeo} shadows>
-        <meshPhysicalMaterial color={CLOTH} roughness={0.9} sheen={0.35} sheenColor="#8fa0dc" sheenRoughness={0.6} />
+        <meshPhysicalMaterial color={CLOTH[cloth]} roughness={0.9} sheen={cloth === "navy" ? 0.35 : 0} sheenColor="#8fa0dc" sheenRoughness={0.6} />
       </Copies>
       <mesh position={[0, 0.0525 + (count - 1) * 0.047, 0.004]} rotation={FLAT}>
         <planeGeometry args={[0.33, 0.27]} />

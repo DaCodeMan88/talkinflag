@@ -6,7 +6,8 @@ import { getStoreProduct } from "@/lib/store/products";
 import { useStoreAssets } from "./assets";
 import { Product } from "./fixtures";
 
-const DISTANCE = 1.45;
+/** Close enough to be in front of everything on the counter. */
+const DISTANCE = 1.1;
 /** Must match the details panel in Store3D: 420px on the right, or the bottom 54% on small screens. */
 const PANEL_WIDE = 420;
 const PANEL_TALL = 0.54;
@@ -77,7 +78,7 @@ export function FloatingProduct({ id, from, instant }: { id: string | null; from
     m.turn = THREE.MathUtils.damp(m.turn, m.toTurn, 6, dt);
     c.visible = m.t > 0;
     if (dim.current) dim.current.opacity = 0.62 * m.t;
-    if (lamp.current) lamp.current.intensity = 0.35 * m.t;
+    if (lamp.current) lamp.current.intensity = 0.2 * m.t;
     if (!c.visible || !shown) return;
 
     const cam = camera as THREE.PerspectiveCamera;
@@ -107,9 +108,9 @@ export function FloatingProduct({ id, from, instant }: { id: string | null; from
   return (
     <group ref={rig}>
       {/* The lamp is only dimmed, never hidden: changing the number of lights rebuilds every material and stalls phones. */}
-      <pointLight ref={lamp} position={[-0.7, 0.7, -0.35]} intensity={0} distance={4} color="#fff2dc" />
+      <pointLight ref={lamp} position={[-0.53, 0.53, -0.27]} intensity={0} distance={4} color="#fff2dc" />
       <group ref={contents} visible={false}>
-        <mesh position={[0, 0, -DISTANCE - 0.75]}>
+        <mesh position={[0, 0, -DISTANCE - 0.4]}>
           <planeGeometry args={[14, 10]} />
           <meshBasicMaterial ref={dim} color="#05070f" transparent opacity={0} depthWrite={false} />
         </mesh>

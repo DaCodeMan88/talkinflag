@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, RotateCw, X } from "lucide-react";
 import { EXHIBITS, getExhibit } from "@/lib/store/exhibits";
-import { STORE_PRODUCTS, STORE_STOPS, getStoreProduct, rackProductAt } from "@/lib/store/products";
+import { STORE_STOPS, getStoreProduct, productsAt, rackProductAt } from "@/lib/store/products";
 import { cn } from "@/lib/utils";
 import { NotifyForm } from "./NotifyForm";
 import { ProductDetails } from "./ProductDetails";
@@ -81,6 +81,7 @@ export function Store3D() {
   const exhibit = openId ? getExhibit(openId) : undefined;
   const here = visit.stop === null ? null : STORE_STOPS[visit.stop].id;
   const onRack = rackProductAt(rackOffset);
+  const onShow = here ? productsAt(here) : [];
 
   return (
     <section aria-label="Walk around the Talkin Flag store" className="relative h-[100svh] min-h-[560px] overflow-hidden bg-[#0e0f13]">
@@ -118,7 +119,7 @@ export function Store3D() {
 
       {ready && !product && !exhibit && (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-3 pb-5 pt-14">
-          <div className="mx-auto max-w-4xl space-y-3">
+          <div className="mx-auto max-w-6xl space-y-3">
             {here === "rack" ? (
               <div className="flex items-stretch justify-center gap-1.5">
                 <button type="button" onClick={() => setRackOffset((o) => o - 1)} aria-label="Previous item" className={cn(control, "flex w-12 items-center justify-center")}><ChevronLeft size={22} /></button>
@@ -128,10 +129,10 @@ export function Store3D() {
                 </button>
                 <button type="button" onClick={() => setRackOffset((o) => o + 1)} aria-label="Next item" className={cn(control, "flex w-12 items-center justify-center")}><ChevronRight size={22} /></button>
               </div>
-            ) : here === "beanies" ? (
-              <ul className="flex justify-center gap-1.5" aria-label="On this wall">
-                {STORE_PRODUCTS.filter((p) => p.area === here).map((p) => (
-                  <li key={p.id}><button type="button" onClick={() => pick(p.id)} className={cn(control, "px-4")}>{p.name}</button></li>
+            ) : onShow.length > 0 ? (
+              <ul className="flex flex-wrap justify-center gap-1.5" aria-label="On display here">
+                {onShow.map((p) => (
+                  <li key={p.id}><button type="button" onClick={() => pick(p.id)} className={cn(control, "px-2.5 sm:px-4")}>{p.short ?? p.name}</button></li>
                 ))}
               </ul>
             ) : here === "screen" ? (
@@ -154,15 +155,15 @@ export function Store3D() {
               </div>
             )}
             <nav aria-label="Areas of the store">
-              <ul className="grid grid-cols-12 gap-1.5 md:grid-cols-7">
+              <ul className="grid grid-cols-5 gap-1.5 lg:grid-cols-10">
                 {STORE_STOPS.map((s, i) => (
-                  <li key={s.id} className={cn(i < 4 ? "col-span-3" : "col-span-4", "md:col-span-1")}>
+                  <li key={s.id}>
                     <button
                       type="button"
                       onClick={() => setVisit({ stop: i })}
                       aria-current={i === visit.stop ? "true" : undefined}
                       className={cn(
-                        "pointer-events-auto min-h-11 w-full border px-1 text-sm transition-colors",
+                        "pointer-events-auto h-full min-h-11 w-full border px-0.5 text-xs leading-tight transition-colors sm:text-sm",
                         i === visit.stop ? "border-brand-yellow bg-brand-yellow font-semibold text-brand-black" : "border-brand-white/25 bg-[#0b1b3f]/90 text-brand-white hover:border-brand-yellow",
                       )}
                     >

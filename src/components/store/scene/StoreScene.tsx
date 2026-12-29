@@ -7,10 +7,12 @@ import { STORE_STOPS, walkSpot } from "@/lib/store/products";
 import { StoreAssetsProvider, useStoreAssets } from "./assets";
 import { BigScreen } from "./BigScreen";
 import { CameraRig, type Visit } from "./CameraRig";
+import { FlagCups, Notebooks } from "./counter";
 import { SponsorBanner, SponsorWall, TrophyCase } from "./exhibits";
 import { FloatingProduct } from "./FloatingProduct";
+import { BestSellerRack, RoundRack } from "./racks";
 import { RACK_Z, SlidingRack, pointsAtRack } from "./SlidingRack";
-import { Boxes, Copies, FLAT, FoldedStack, Football, Lightbox, OakBoxes, Picture, PlainOakBoxes, Product, Sheet, Strips, Table, Tappable, type Placement, type V3 } from "./fixtures";
+import { Boxes, Copies, FLAT, FoldedStack, Football, Lightbox, OakBoxes, Picture, PlainOakBoxes, ProductCopies, Sheet, Strips, Table, Tappable, type Placement, type V3 } from "./fixtures";
 
 const W = 10;
 const H = 3.6;
@@ -18,7 +20,8 @@ const BACK = -5.3;
 const FRONT = 7.6;
 const DEPTH = FRONT - BACK;
 const MID = (FRONT + BACK) / 2;
-const BEANIES_Z = -1.1;
+/** The two counters stand level with each other; the rug lies between them and the beanies are behind the left one. */
+const COUNTER_Z = 1.2;
 
 const FACE_RIGHT: V3 = [0, Math.PI / 2, 0];
 const FACE_LEFT: V3 = [0, -Math.PI / 2, 0];
@@ -94,12 +97,12 @@ function Room({ onWalk }: { onWalk: (spot: [number, number]) => void }) {
         <planeGeometry args={[W, DEPTH]} />
         <meshStandardMaterial map={floor} color="#d2cbc1" roughness={0.62} />
       </mesh>
-      <mesh rotation={FLAT} position={[0, 0.012, -1.1]} receiveShadow>
+      <mesh rotation={FLAT} position={[0, 0.012, COUNTER_Z]} receiveShadow>
         <planeGeometry args={[2.5, 3.5]} />
         <meshStandardMaterial map={rug} roughness={1} />
       </mesh>
       {[-2.2, -1.1, 0, 1.1, 2.2].map((x) => <Sheet key={x} kind="wash" position={[x, 2, BACK + 0.012]} size={[1.9, 3.1]} opacity={0.4} />)}
-      {[-2.4, -1.1, 0.2, 3, 4.7, 5.9].map((z) => <Sheet key={z} kind="wash" position={[-W / 2 + 0.012, 2, z]} rotation={FACE_RIGHT} size={[1.9, 3.1]} opacity={0.24} />)}
+      {[-3.6, -1.9, 0.2, 2.2, 4.7, 5.9].map((z) => <Sheet key={z} kind="wash" position={[-W / 2 + 0.012, 2, z]} rotation={FACE_RIGHT} size={[1.9, 3.1]} opacity={0.24} />)}
       {[-3, -0.9, 1.2, 2.9, 4.5, 5.7].map((z) => <Sheet key={z} kind="wash" position={[W / 2 - 0.012, 2, z]} rotation={FACE_LEFT} size={[2.2, 3.1]} opacity={0.4} />)}
       {[-3.4, 3.4].map((x) => <Sheet key={x} kind="wash" position={[x, 2, FRONT - 0.012]} rotation={FACE_BACK} size={[2.2, 3.1]} opacity={0.4} />)}
     </>
@@ -127,6 +130,35 @@ function WallLogo({ hidden, instant }: { hidden: boolean; instant: boolean }) {
   );
 }
 
+interface Stack { id: string; p: V3; count: number; turn?: number }
+
+function Stacks({ items, pick }: { items: Stack[]; pick: Pick }) {
+  return items.map(({ id, p, count, turn }) => (
+    <Tappable key={p.join()} onTap={(from) => pick(id, from)}><FoldedStack id={id} position={p} count={count} turn={turn} /></Tappable>
+  ));
+}
+
+const BENCH_STACKS: Stack[] = [
+  { id: "logo-tee", p: [-1.85, 0.43, -0.3], count: 4 }, { id: "white-tee", p: [-1.1, 0.43, -0.3], count: 5 },
+  { id: "italia-tee", p: [1.1, 0.43, -0.3], count: 4 }, { id: "logo-tee", p: [1.85, 0.43, -0.3], count: 5 },
+];
+const SHELF_STACKS: Stack[] = [
+  { id: "logo-tee", p: [-1.08, 0.42, 0.21], count: 5 }, { id: "white-tee", p: [-0.36, 0.42, 0.21], count: 6 },
+  { id: "logo-tee", p: [0.36, 0.42, 0.21], count: 5 }, { id: "italia-tee", p: [1.08, 0.42, 0.21], count: 6 },
+];
+/** Left counter: flags at the front, shirts behind. */
+const LEFT_STACKS: Stack[] = [
+  { id: "white-tee", p: [0.36, 0, 0.2], count: 4, turn: 0.04 }, { id: "logo-tee", p: [-0.2, 0, 0.2], count: 5, turn: -0.04 },
+  { id: "logo-tee", p: [0.36, 0, -0.45], count: 3 }, { id: "italia-tee", p: [-0.2, 0, -0.45], count: 5, turn: 0.05 },
+];
+/** Right counter: notebooks and flags at the front, shirts behind. */
+const RIGHT_STACKS: Stack[] = [
+  { id: "italia-tee", p: [-0.44, 0, -0.5], count: 4, turn: 0.04 }, { id: "white-tee", p: [0.08, 0, -0.5], count: 5 },
+];
+const LEFT_CUPS: V3[] = [[0.5, 0, 0.66], [0.12, 0, 0.7], [-0.28, 0, 0.66]];
+const RIGHT_CUPS: V3[] = [[-0.52, 0, 0.6], [0.52, 0, 0.6]];
+const NOTEBOOKS = ["playbook", "practice-planner", "iq-guide"];
+
 /** Back wall: the sliding rack, a bench of folded shirts under it and a host on each side. */
 function BackWall({ offset, onSlide, near, sliding, instant, pick }: { near: boolean; offset: number; onSlide: (n: number) => void; sliding: boolean; instant: boolean; pick: Pick }) {
   const a = useStoreAssets();
@@ -151,9 +183,7 @@ function BackWall({ offset, onSlide, near, sliding, instant, pick }: { near: boo
         <OakBoxes items={bench} />
         <Strips items={under} />
         <Sheet kind="shadow" position={[0, 0.01, -0.15]} rotation={FLAT} size={[6.6, 1.5]} opacity={0.6} />
-        <Tappable onTap={(p) => pick("logo-tee", p)}>
-          {[-1.85, -1.1, 1.1, 1.85].map((x, i) => <FoldedStack key={x} position={[x, 0.43, -0.3]} count={4 + (i % 2)} />)}
-        </Tappable>
+        <Stacks pick={pick} items={BENCH_STACKS} />
       </group>
       <WallLogo hidden={near} instant={instant} />
       <Lightbox map={a.ambraRun} plate={a.ambraPlate} position={[-3.95, 1.95, BACK]} size={[1.42, 1.775]} />
@@ -164,7 +194,7 @@ function BackWall({ offset, onSlide, near, sliding, instant, pick }: { near: boo
 
 const SHELVES = [0.95, 1.45, 1.95];
 
-/** Left wall: beanies on lit oak shelves. */
+/** Left wall, behind the counter: beanies on lit oak shelves. */
 function BeanieWall({ pick }: { pick: Pick }) {
   const a = useStoreAssets();
   const w = 3;
@@ -179,20 +209,21 @@ function BeanieWall({ pick }: { pick: Pick }) {
   ], []);
   const lights = useMemo<Placement[]>(() => [...SHELVES, 2.44].map((y) => ({ p: [0, y - 0.045, 0.36], s: [w - 0.08, 0.01, 0.014] })), []);
   const beanie = a.products["cuffed-beanie"].height / 2;
+  const hats = useMemo(() => ["cuffed-beanie", "white-beanie", "italia-beanie"].map((id, n) => ({
+    id,
+    // Pairs of one color, starting one pair further along on each shelf.
+    places: SHELVES.flatMap((y, row) => [-1.15, -0.69, -0.23, 0.23, 0.69, 1.15]
+      .filter((_, i) => (Math.floor(i / 2) + row) % 3 === n)
+      .map((x): Placement => ({ p: [x, y + beanie, 0.18] }))),
+  })), [beanie]);
   return (
-    <group position={[-W / 2, 0, BEANIES_Z]} rotation={FACE_RIGHT}>
+    <group position={[-W / 2, 0, COUNTER_Z]} rotation={FACE_RIGHT}>
       <Sheet kind="shadow" position={[0, 0.01, 0.25]} rotation={FLAT} size={[4, 1.3]} opacity={0.6} />
       <OakBoxes items={wood} />
       <PlainOakBoxes items={plain} />
       <Strips items={lights} color="#ffe3a8" />
-      <Tappable onTap={(p) => pick("cuffed-beanie", p)} marker={[0, SHELVES[1] + 0.37, 0.42]}>
-        {SHELVES.flatMap((y) => [-1.15, -0.69, -0.23, 0.23, 0.69, 1.15].map((x) => (
-          <group key={`${y}${x}`} position={[x, y + beanie, 0.18]}><Product id="cuffed-beanie" /></group>
-        )))}
-      </Tappable>
-      <Tappable onTap={(p) => pick("logo-tee", p)}>
-        {[-1.08, -0.36, 0.36, 1.08].map((x, i) => <FoldedStack key={x} position={[x, 0.42, 0.21]} count={5 + (i % 2)} />)}
-      </Tappable>
+      {hats.map(({ id, places }) => <Tappable key={id} onTap={(p) => pick(id, p)}><ProductCopies id={id} items={places} /></Tappable>)}
+      <Stacks pick={pick} items={SHELF_STACKS} />
     </group>
   );
 }
@@ -212,17 +243,19 @@ function ShopFloor({ pick }: { pick: Pick }) {
   const a = useStoreAssets();
   return (
     <>
-      {[-1, 1].map((side) => (
-        <Table key={side} position={[side * 2.25, 0, 1.2]}>
-          <Tappable onTap={(p) => pick("logo-tee", p)}>
-            {[-0.5, 0, 0.5].flatMap((z, i) => [-0.36, 0.18].map((x, j) => (
-              side === 1 && i === 2 && j === 1 ? null : <FoldedStack key={`${x}${z}`} position={[side * x, 0, z]} count={3 + ((i + j) % 3)} turn={side * 0.04 * (i - 1)} />
-            )))}
-          </Tappable>
-          {side === 1 && <Football position={[-0.18, 0.09, 0.5]} turn={0.5} />}
-        </Table>
-      ))}
-      <Picture map={a.slogan} position={[-W / 2 + 0.03, 1.85, 3]} rotation={FACE_RIGHT} size={[1.15, 1.93]} />
+      <Table position={[-2.25, 0, COUNTER_Z]}>
+        <Stacks pick={pick} items={LEFT_STACKS} />
+        <FlagCups cups={LEFT_CUPS} pick={pick} />
+      </Table>
+      <Table position={[2.25, 0, COUNTER_Z]}>
+        <Stacks pick={pick} items={RIGHT_STACKS} />
+        <Football position={[0.52, 0.09, -0.45]} turn={0.5} />
+        {NOTEBOOKS.map((id, i) => <Notebooks key={id} id={id} position={[(i - 1) * 0.31, 0, 0.18]} pick={pick} />)}
+        <FlagCups cups={RIGHT_CUPS} pick={pick} />
+      </Table>
+      <BestSellerRack position={[-2.35, 0, -2.7]} turn={0.55} pick={pick} />
+      <RoundRack position={[2.35, 0, -2.7]} pick={pick} />
+      <Picture map={a.slogan} position={[-W / 2 + 0.03, 1.85, -1.9]} rotation={FACE_RIGHT} size={[1.15, 1.93]} />
     </>
   );
 }
@@ -287,7 +320,7 @@ export default function StoreScene({ visit, onWalk, turnRef, playing, onToggleSc
         position={[0.5, 3.45, -1.9]} target-position={[0, 1.2, -4.9]} angle={1.05} penumbra={0.8} intensity={85} distance={10} color="#fff0da"
         castShadow shadow-mapSize={fancy ? [2048, 2048] : [1024, 1024]} shadow-radius={6} shadow-bias={-0.0008} shadow-normalBias={0.02}
       />
-      <pointLight position={[-3.1, 3, -1.1]} intensity={20} distance={8} color="#ffefd8" />
+      <pointLight position={[-3.1, 3, 0.2]} intensity={20} distance={8} color="#ffefd8" />
       <pointLight position={[3.1, 3, -0.9]} intensity={20} distance={8} color="#ffefd8" />
       <pointLight position={[0, 3.2, 2.2]} intensity={26} distance={10} color="#fff0da" />
       <pointLight position={[0, 3, 5.2]} intensity={24} distance={9} color="#fff0da" />

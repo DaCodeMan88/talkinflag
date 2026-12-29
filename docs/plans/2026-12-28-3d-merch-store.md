@@ -1,6 +1,6 @@
 # 3D Merch Store: brief and build plan
 
-**Status:** The third version (360 view, sample displays, big screen) is LIVE at /merch, approved by the owner on 2026-12-28. Not yet checked on a real iPhone.
+**Status:** The fourth version (best sellers and mystery racks, counter goods, white and Italia items) was approved by the owner on 2026-12-29 to go live at /merch. Not yet checked on a real iPhone.
 
 **Branch:** `claude/hopeful-fermat-9561zh`
 
@@ -98,6 +98,14 @@ The owner asked for a full 360 view, artifacts, sponsors on the walls and a vide
 - **Sponsors:** six empty wall panels and three banners reading "Your logo here". No real sponsor or partner logos. Tapping one links to the contact page.
 - Names and text are in `src/lib/store/exhibits.ts`; the models are in `scene/exhibits.tsx` and `scene/BigScreen.tsx`.
 - **Still to do:** real artifacts, real clips and signed sponsors. Letting Ambra swap the video and logos herself needs an admin page.
+
+### Racks, counters and new sample items (fourth version, 2026-12-29)
+- **Best sellers:** a freestanding black square-tube rack (`scene/racks.tsx`). What hangs there is `BEST_SELLER_IDS` in `products.ts`: picks for now, not sales figures. Swap in real best sellers once there are sales.
+- **Mystery and clearance:** a round chrome rack with "?" shirts. How a mystery item would work is a sample idea, not an agreed offer.
+- **Counters:** mini flags in pencil holders on both (`scene/counter.tsx`), and printed notebooks on the right one standing in for digital products: a playbook, a practice planner and a Flag IQ study guide. None of these exist yet.
+- **White items:** T-shirt, hoodie and beanie. **Italia items:** T-shirt, hoodie and beanie. Our own lettering and flag colors; no federation crest or official team marks. Material and sizes are left out because no supplier is chosen.
+- **Layout:** the beanie shelves are behind the left counter, the rug is centered between the two counters, and visitors arrive a little further back so they see both.
+- The new pictures are recolored from the existing product pictures; replace them with the print service's own.
 
 ### Swapping in the real products
 - Items live in `src/lib/store/products.ts`; cut-out pictures (transparent background) in `public/store/products/`. The 3D shapes are made from those pictures, so a new item needs only a picture and an entry. Rack items show in list order.
