@@ -1,6 +1,6 @@
 # 3D Merch Store: brief and build plan
 
-**Status:** The fourth version (best sellers and mystery racks, counter goods, white and Italia items) is LIVE at /merch since 2026-12-29. The rarity labels and sample one-off designs on the mystery rack are on the branch and wait for the owner's go-ahead. Do not spend time on the look of sample designs. Not yet checked on a real iPhone.
+**Status:** The fourth version (best sellers and mystery racks, counter goods, white and Italia items) is LIVE at /merch since 2026-12-29, including the rarity labels and sample one-off designs on the mystery rack (owner approved both). Do not spend time on the look of sample designs. Not yet checked on a real iPhone.
 
 **Branch:** `claude/hopeful-fermat-9561zh`
 
