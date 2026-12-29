@@ -15,7 +15,11 @@ export interface StoreProduct {
   /** Width in the 3D shop, in metres. */
   width: number;
   /** Cloth color. Navy pictures are too dark for the shop, so those also get brightened. */
-  cloth?: "navy" | "white" | "blue" | "black";
+  cloth?: "navy" | "white" | "blue";
+  /** Plain color of the back, for prints that are only on the front. */
+  backColor?: string;
+  /** How few there are, such as "1 of 1". Only for the mystery rack. */
+  rarity?: "1 of 1" | "Limited set";
   /** Shown in this order. Only list what the supplier states; leave a line out when it is unknown. */
   details: { label: string; value: string }[];
 }
@@ -254,17 +258,102 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     ],
   },
   {
-    id: "mystery-item",
-    name: "Mystery Item",
+    id: "drop-tie-dye",
+    name: "Tie-Dye Hoodie",
+    short: "Tie-dye",
     area: "mystery",
-    blurb: "A sample of how a surprise item could work: you pick the size and we pick the design. Clearance items will hang here too.",
-    image: "/store/products/tee-mystery.webp",
+    rarity: "1 of 1",
+    blurb: "A one-off: only one is made, and once it is gone it is gone.",
+    image: "/store/products/drop-tie-dye.webp",
+    size: [538, 664],
+    width: 0.9,
+    details: [
+      { label: "Type", value: "Hoodie" },
+      { label: "Design", value: "Rainbow spiral" },
+      { label: "Status", value: "Sample design" },
+    ],
+  },
+  {
+    id: "drop-splatter",
+    name: "Paint Splatter T-Shirt",
+    short: "Splatter",
+    area: "mystery",
+    rarity: "1 of 1",
+    blurb: "A one-off: only one is made, and once it is gone it is gone.",
+    image: "/store/products/drop-splatter.webp",
     size: [527, 585],
     width: 0.88,
-    cloth: "black",
+    backColor: "#e9e8e4",
     details: [
-      { label: "Design", value: "A surprise" },
-      { label: "Rack", value: "Mystery and clearance" },
+      { label: "Type", value: "T-shirt" },
+      { label: "Design", value: "Paint splatter" },
+      { label: "Status", value: "Sample design" },
+    ],
+  },
+  {
+    id: "drop-topo",
+    name: "Map Lines Hoodie",
+    short: "Map lines",
+    area: "mystery",
+    rarity: "1 of 1",
+    blurb: "A one-off: only one is made, and once it is gone it is gone.",
+    image: "/store/products/drop-topo.webp",
+    size: [538, 664],
+    width: 0.9,
+    details: [
+      { label: "Type", value: "Hoodie" },
+      { label: "Design", value: "Map contour lines" },
+      { label: "Status", value: "Sample design" },
+    ],
+  },
+  {
+    id: "drop-sunset",
+    name: "Retro Sunset T-Shirt",
+    short: "Sunset",
+    area: "mystery",
+    rarity: "Limited set",
+    blurb: "Part of a limited set. When the set sells out, it does not come back.",
+    image: "/store/products/drop-sunset.webp",
+    size: [527, 585],
+    width: 0.88,
+    backColor: "#1b363c",
+    details: [
+      { label: "Type", value: "T-shirt" },
+      { label: "Design", value: "Striped sunset" },
+      { label: "Status", value: "Sample design" },
+    ],
+  },
+  {
+    id: "drop-color-block",
+    name: "Color Block Sweatshirt",
+    short: "Color block",
+    area: "mystery",
+    rarity: "Limited set",
+    blurb: "Part of a limited set. When the set sells out, it does not come back.",
+    image: "/store/products/drop-color-block.webp",
+    size: [520, 602],
+    width: 0.9,
+    details: [
+      { label: "Type", value: "Sweatshirt" },
+      { label: "Design", value: "Yellow, cream and red panels" },
+      { label: "Status", value: "Sample design" },
+    ],
+  },
+  {
+    id: "drop-checker",
+    name: "Checkerboard T-Shirt",
+    short: "Checker",
+    area: "mystery",
+    rarity: "Limited set",
+    blurb: "Part of a limited set. When the set sells out, it does not come back.",
+    image: "/store/products/drop-checker.webp",
+    size: [527, 585],
+    width: 0.88,
+    backColor: "#d97592",
+    details: [
+      { label: "Type", value: "T-shirt" },
+      { label: "Design", value: "Checkerboard stripe" },
+      { label: "Status", value: "Sample design" },
     ],
   },
 ];

@@ -1,6 +1,6 @@
 # 3D Merch Store: brief and build plan
 
-**Status:** The fourth version (best sellers and mystery racks, counter goods, white and Italia items) was approved by the owner on 2026-12-29 to go live at /merch. Not yet checked on a real iPhone.
+**Status:** The fourth version (best sellers and mystery racks, counter goods, white and Italia items) is LIVE at /merch since 2026-12-29. The rarity labels and sample one-off designs on the mystery rack are on the branch and wait for the owner's go-ahead. Do not spend time on the look of sample designs. Not yet checked on a real iPhone.
 
 **Branch:** `claude/hopeful-fermat-9561zh`
 
@@ -101,7 +101,8 @@ The owner asked for a full 360 view, artifacts, sponsors on the walls and a vide
 
 ### Racks, counters and new sample items (fourth version, 2026-12-29)
 - **Best sellers:** a freestanding black square-tube rack (`scene/racks.tsx`). What hangs there is `BEST_SELLER_IDS` in `products.ts`: picks for now, not sales figures. Swap in real best sellers once there are sales.
-- **Mystery and clearance:** a round chrome rack with "?" shirts. How a mystery item would work is a sample idea, not an agreed offer.
+- **Mystery and clearance:** a round chrome rack. Owner, 2026-12-29: it holds random, different clothing designs that do not have to be branded, with details such as how rare each one is (1 of 1 pieces, limited set drops). Six unbranded sample designs hang there now, each with a `rarity` label ("1 of 1" or "Limited set") on a hang tag, in its details and in the list. The designs are placeholders and nothing is on sale.
+- **Before 1 of 1 and limited items can be sold:** the site has to count what is left and stop at zero, because a print-on-demand service will keep printing. Decide the size of each set and the drop dates too.
 - **Counters:** mini flags in pencil holders on both (`scene/counter.tsx`), and printed notebooks on the right one standing in for digital products: a playbook, a practice planner and a Flag IQ study guide. None of these exist yet.
 - **White items:** T-shirt, hoodie and beanie. **Italia items:** T-shirt, hoodie and beanie. Our own lettering and flag colors; no federation crest or official team marks. Material and sizes are left out because no supplier is chosen.
 - **Layout:** the beanie shelves are behind the left counter, the rug is centered between the two counters, and visitors arrive a little further back so they see both.

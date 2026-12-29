@@ -157,9 +157,9 @@ export function Tappable({ onTap, marker, children }: { onTap: (point: THREE.Vec
 function FrontMaterial({ id }: { id: string }) {
   const { map, cloth } = useStoreAssets().products[id];
   // Sheen is the soft light cloth catches at its edges; without it navy turns into a black hole.
-  return cloth === "navy" || cloth === "black"
+  return cloth === "navy"
     ? <meshPhysicalMaterial map={map} emissiveMap={map} emissive="#ffffff" emissiveIntensity={0.42} sheen={0.35} sheenColor="#8fa0dc" sheenRoughness={0.6} alphaTest={0.5} alphaToCoverage roughness={0.9} side={THREE.DoubleSide} />
-    : <meshStandardMaterial map={map} emissiveMap={map} emissive="#ffffff" emissiveIntensity={cloth === "white" ? 0.34 : 0.25} color={cloth === "white" ? "#dfe5f2" : "#ffffff"} alphaTest={0.5} alphaToCoverage roughness={0.92} side={THREE.DoubleSide} />;
+    : <meshStandardMaterial map={map} emissiveMap={map} emissive="#ffffff" emissiveIntensity={cloth === "white" ? 0.34 : cloth ? 0.25 : 0.12} color={cloth === "white" ? "#dfe5f2" : cloth ? "#ffffff" : "#e2e2e2"} alphaTest={0.5} alphaToCoverage roughness={0.92} side={THREE.DoubleSide} />;
 }
 
 function BackMaterial({ id }: { id: string }) {

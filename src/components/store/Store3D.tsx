@@ -199,7 +199,7 @@ export function Store3D() {
           </button>
           <div className="h-full overflow-y-auto overscroll-contain px-5 pb-6 pt-5 md:px-8 md:pt-28">
             <h2 id="store-product-name" className="pr-12 font-display text-2xl uppercase leading-snug text-brand-white md:text-3xl">{product.name}</h2>
-            <p className="mt-1 text-sm font-semibold text-brand-yellow">Coming soon</p>
+            <p className="mt-1 text-sm font-semibold text-brand-yellow">Coming soon{product.rarity && <span className="ml-2 inline-block bg-brand-yellow px-2 py-0.5 text-xs font-bold uppercase text-brand-black">{product.rarity}</span>}</p>
             <p className="mt-2 text-sm text-brand-white/85">{product.blurb}</p>
             <ProductDetails product={product} className="mt-4" />
             <p className="mb-5 mt-2 text-xs text-brand-white/65">Details may change before the store opens.</p>

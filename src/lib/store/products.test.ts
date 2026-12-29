@@ -38,6 +38,9 @@ describe("store products", () => {
     expect(productsAt("bestsellers").every(Boolean)).toBe(true);
     expect(productsAt("hosts")).toEqual([]);
   });
+  it("say how rare they are on the mystery rack, and nowhere else", () => {
+    for (const p of STORE_PRODUCTS) expect(Boolean(p.rarity)).toBe(p.area === "mystery");
+  });
   it("list the real size of each picture", () => {
     for (const p of STORE_PRODUCTS) expect(webpSize(join(process.cwd(), "public", p.image))).toEqual(p.size);
   });

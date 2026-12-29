@@ -10,7 +10,7 @@ const PICTURES = ["logo-wide", "host-left", "host-right", "action-run", "field-s
 const FILES = [...PICTURES, ...STORE_PRODUCTS.map((p) => p.image)];
 const YELLOW = "#FDDD58";
 /** Cloth colors for the backs of clothes and for folded piles. */
-export const CLOTH = { navy: "#1a2147", white: "#f1f0ec", blue: "#1b5cb4", black: "#1c1c20" };
+export const CLOTH = { navy: "#1a2147", white: "#f1f0ec", blue: "#1b5cb4" };
 
 class PictureLoader extends THREE.TextureLoader {
   load(...args: Parameters<THREE.TextureLoader["load"]>) {
@@ -31,8 +31,8 @@ function buildAssets(files: THREE.Texture[]) {
       return [p.id, {
         map: p.cloth === "navy" ? clothTexture(picture) : files[PICTURES.length + i],
         cloth: p.cloth,
-        // Prints are on the front only. Flags are printed right through.
-        reverse: p.cloth ? plainTexture(picture, CLOTH[p.cloth]) : files[PICTURES.length + i],
+        // Chest prints are on the front only. All-over designs and flags show on both sides.
+        reverse: p.cloth || p.backColor ? plainTexture(picture, p.backColor ?? CLOTH[p.cloth!]) : files[PICTURES.length + i],
         ...puffedGeometry(picture, p.width, depth, hangs),
         lite: puffedGeometry(picture, p.width, depth, hangs, 30),
       }];
@@ -64,6 +64,10 @@ function buildAssets(files: THREE.Texture[]) {
     jersey16: jerseyTexture(navyTee, "TIKA", "16"),
     bestSign: textTexture([{ text: "BEST SELLERS", color: YELLOW }], 1024, 260, 170, "#0b1b3f"),
     mysterySign: textTexture([{ text: "MYSTERY", color: YELLOW }, { text: "& CLEARANCE", color: "#ffffff" }], 1024, 460, 170, "#0b1b3f"),
+    tags: {
+      "1 of 1": textTexture([{ text: "1 OF 1", color: "#0b1b3f" }], 256, 160, 86, YELLOW),
+      "Limited set": textTexture([{ text: "LIMITED", color: "#0b1b3f" }], 256, 160, 70, "#ffffff"),
+    },
     glow: blobTexture("255,214,140"),
     shadow: blobTexture("0,0,0"),
     plus: plusTexture(),

@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import * as THREE from "three";
-import { BEST_SELLER_IDS } from "@/lib/store/products";
+import { BEST_SELLER_IDS, getStoreProduct } from "@/lib/store/products";
 import { useStoreAssets } from "./assets";
 import { Boxes, Copies, FLAT, HangingRow, Picture, Sheet, type Placement, type V3 } from "./fixtures";
 
@@ -56,7 +56,27 @@ export function BestSellerRack({ position, turn, pick }: { position: V3; turn: n
 const RING = 0.457;
 const RING_Y = 1.42;
 const MYSTERY_SIGN: [number, number] = [0.6, 0.27];
-const ROUND_IDS = ["mystery-item", "white-tee", "mystery-item", "italia-tee", "mystery-item", "mystery-item", "logo-tee"];
+/** Each 1 of 1 hangs here once only; the limited sets fill the rest. */
+const ROUND_IDS = [
+  "drop-sunset", "drop-color-block", "drop-splatter", "drop-sunset", "drop-tie-dye", "drop-checker",
+  "drop-topo", "drop-color-block", "drop-checker", "drop-sunset", "drop-color-block", "drop-checker",
+];
+const tagGeo = new THREE.PlaneGeometry(0.085, 0.053);
+
+/** Little card tags at the shoulder that say how rare each piece is. */
+function RarityTags({ items }: { items: { id: string; p: V3; turn: number }[] }) {
+  const { tags } = useStoreAssets();
+  const groups = useMemo(() => (["1 of 1", "Limited set"] as const).map((rarity) => ({
+    rarity,
+    places: items.filter(({ id }) => getStoreProduct(id)?.rarity === rarity).map(({ p, turn }): Placement => {
+      const at = new THREE.Vector3(0.12, -0.17, 0.075).applyEuler(new THREE.Euler(0, turn, 0));
+      return { p: [p[0] + at.x, p[1] + at.y, p[2] + at.z], r: [0, turn, 0] };
+    }),
+  })), [items]);
+  return groups.map(({ rarity, places }) => (
+    <Copies key={rarity} items={places} geometry={tagGeo}><meshBasicMaterial map={tags[rarity]} side={THREE.DoubleSide} toneMapped={false} /></Copies>
+  ));
+}
 
 /** A 36 inch round chrome rack on four splayed legs. */
 export function RoundRack({ position, pick }: { position: V3; pick: Pick }) {
@@ -78,10 +98,10 @@ export function RoundRack({ position, pick }: { position: V3; pick: Pick }) {
       between([0, RING_Y, 0], [0, RING_Y + 0.24, 0]),
     ];
   }, []);
-  const clothes = useMemo(() => Array.from({ length: 14 }, (_, i) => {
-    const angle = (i / 14) * Math.PI * 2;
+  const clothes = useMemo(() => ROUND_IDS.map((id, i) => {
+    const angle = (i / ROUND_IDS.length) * Math.PI * 2;
     // Hung square to the ring, then turned out a little so the fronts can be seen.
-    return { id: ROUND_IDS[i % ROUND_IDS.length], p: [Math.cos(angle) * RING, RING_Y + 0.0125, Math.sin(angle) * RING] as V3, turn: -angle + 0.42 };
+    return { id, p: [Math.cos(angle) * RING, RING_Y + 0.0125, Math.sin(angle) * RING] as V3, turn: -angle + 0.42 };
   }), []);
   const chrome = <meshStandardMaterial color="#dfe2e8" metalness={0.95} roughness={0.18} emissive="#5c6068" emissiveIntensity={0.25} />;
   return (
@@ -90,6 +110,7 @@ export function RoundRack({ position, pick }: { position: V3; pick: Pick }) {
       <mesh geometry={ring} position={[0, RING_Y, 0]}>{chrome}</mesh>
       <Copies items={rods} geometry={rod}>{chrome}</Copies>
       <HangingRow items={clothes} scale={0.72} onPick={pick} />
+      <RarityTags items={clothes} />
       <Sign map={a.mysterySign} position={[0, RING_Y + 0.34, 0]} turn={-0.55} size={MYSTERY_SIGN} />
     </group>
   );

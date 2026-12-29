@@ -24,7 +24,7 @@ export function ProductList({ products }: { products: ListProduct[] }) {
               </div>
               <div className="p-4 sm:p-5">
                 <h3 className="font-display text-lg uppercase leading-snug text-brand-white">{p.name}</h3>
-                <p className="mt-1 text-sm text-brand-yellow">{p.price ?? "Coming soon"}</p>
+                <p className="mt-1 text-sm text-brand-yellow">{p.price ?? "Coming soon"}{p.product?.rarity && <span className="ml-2 inline-block bg-brand-yellow px-2 py-0.5 text-xs font-bold uppercase text-brand-black">{p.product.rarity}</span>}</p>
                 {p.product && (
                   <>
                     <p className="mt-2 text-sm text-brand-white/80">{p.product.blurb}</p>
