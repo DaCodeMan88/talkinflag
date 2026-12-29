@@ -121,10 +121,13 @@ The owner asked for a full 360 view, artifacts, sponsors on the walls and a vide
 - `src/app/api/newsletter/route.ts` accepts an email address. It could back "Notify me", but it does not record which product someone wants.
 
 ## Next steps
-1. Owner reviews on a real phone (speed has only been checked on a machine without a graphics card) and approves going live, then merge to `main`.
+1. Owner walks through the live store on a real phone: is it smooth, and does the big screen video play?
 2. Choose and connect the print-on-demand service, then feed its products to the 3D shop as well as the list.
 3. Use the "Will this product sell?" checklist to test products for athletes before stocking them.
-4. Later: cart and checkout, only after the US entity exists and prices are looked up on the server.
+4. Swap the samples for real things as they arrive: screen clips, trophy case photos, mini flag photo, first digital product, sponsor logos.
+5. Build an admin page so Ambra and Tika can change the screen videos, trophy case and sponsor logos themselves.
+6. Limited drops: decide set sizes and drop dates, and build the stock count before any go on sale.
+7. Later: cart and checkout, only after the US entity exists and prices are looked up on the server.
 
 ## Open questions for the owner
-1. Printful (code is already started) or Printify?
+1. Printful (recommended; code is already started) or Printify?
