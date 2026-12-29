@@ -6,7 +6,18 @@ import { RACK_PRODUCTS, RACK_SLOTS, RACK_SPACING, rackSlotX } from "@/lib/store/
 import { Boxes, Hanging, Tappable, type Placement } from "./fixtures";
 
 export const RAIL_Y = 2.36;
+export const RACK_Z = -4.65;
 const HIDE_BEYOND = 3.1;
+
+/** True when the pointer is on the row of clothes, so a drag there slides the rack instead of turning the view. */
+export function pointsAtRack(camera: THREE.Camera, el: HTMLElement, e: PointerEvent) {
+  const box = el.getBoundingClientRect();
+  const at = new THREE.Vector2(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2);
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(at, camera);
+  const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), -RACK_Z), new THREE.Vector3());
+  return !!hit && Math.abs(hit.x) < 2.7 && hit.y > 1.2 && hit.y < RAIL_Y + 0.1;
+}
 
 /** An endless, evenly spaced row of clothes. Drag it, or change `offset`, and it slides to the next item. */
 export function SlidingRack({ offset, onSlide, active, instant, onPick }: {
@@ -29,7 +40,9 @@ export function SlidingRack({ offset, onSlide, active, instant, onPick }: {
     if (!active) return;
     const el = gl.domElement;
     let drag: { x: number; from: number; id: number } | null = null;
-    const down = (e: PointerEvent) => { drag = { x: e.clientX, from: row.current.to, id: e.pointerId }; };
+    const down = (e: PointerEvent) => {
+      if (pointsAtRack(camera, el, e)) drag = { x: e.clientX, from: row.current.to, id: e.pointerId };
+    };
     const move = (e: PointerEvent) => {
       if (!drag || drag.id !== e.pointerId) return;
       const metresPerPixel = (2 * 3.1 * Math.tan((camera.fov * Math.PI) / 360)) / el.clientHeight;

@@ -2,10 +2,11 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { useLoader } from "@react-three/fiber";
 import * as THREE from "three";
+import { REEL } from "@/lib/store/exhibits";
 import { STORE_PRODUCTS } from "@/lib/store/products";
-import { blobTexture, clothTexture, cornerTexture, foldTexture, oakTexture, plasterTexture, plusTexture, puffedGeometry, rugTexture, textTexture, washTexture } from "./textures";
+import { blobTexture, clothTexture, cornerTexture, foldTexture, jerseyTexture, oakTexture, plasterTexture, plusTexture, puffedGeometry, rugTexture, sponsorTexture, textTexture, washTexture } from "./textures";
 
-const PICTURES = ["logo-wide", "host-left", "host-right", "action-run", "field-smile", "hosts-together"].map((n) => `/store/${n}.webp`);
+const PICTURES = ["logo-wide", "host-left", "host-right", "action-run", "field-smile", "hosts-together"].map((n) => `/store/${n}.webp`).concat(REEL.poster);
 const FILES = [...PICTURES, ...STORE_PRODUCTS.map((p) => p.image)];
 const YELLOW = "#FDDD58";
 
@@ -19,7 +20,7 @@ class PictureLoader extends THREE.TextureLoader {
 }
 
 function buildAssets(files: THREE.Texture[]) {
-  const [logoWide, tikaPoster, ambraPoster, ambraRun, tikaField, together] = files;
+  const [logoWide, tikaPoster, ambraPoster, ambraRun, tikaField, together, reelPoster] = files;
   const products = Object.fromEntries(
     STORE_PRODUCTS.map((p, i) => {
       const picture = files[PICTURES.length + i].image as HTMLImageElement;
@@ -28,7 +29,7 @@ function buildAssets(files: THREE.Texture[]) {
   );
   const plate = (name: string, number: string) => textTexture([{ text: `${name}  ${number}`, color: YELLOW }], 1024, 170, 104, "#0a0b10");
   return {
-    logoWide, tikaPoster, ambraPoster, ambraRun, tikaField, together, products,
+    logoWide, tikaPoster, ambraPoster, ambraRun, tikaField, together, reelPoster, products,
     fold: foldTexture(products["logo-tee"].map.image as HTMLCanvasElement),
     floor: oakTexture("floor"),
     oak: oakTexture("board"),
@@ -43,6 +44,12 @@ function buildAssets(files: THREE.Texture[]) {
     ambraPlate: plate("AMBRA", "#12"),
     tikaPlate: plate("TIKA", "#16"),
     togetherPlate: plate("AMBRA", "& TIKA"),
+    sponsorPanel: sponsorTexture(560, 330, ["YOUR LOGO"], 92, false),
+    sponsorBanner: sponsorTexture(512, 940, ["YOUR", "LOGO", "HERE"], 150, true),
+    sponsorSign: textTexture([{ text: "OUR SPONSORS", color: "#0b1b3f" }], 1024, 150, 118),
+    trophySign: textTexture([{ text: "THE TROPHY CASE", color: "#ffffff" }], 1024, 150, 112),
+    jersey12: jerseyTexture(files[PICTURES.length + 1].image as HTMLImageElement, "AMBRA", "12"),
+    jersey16: jerseyTexture(files[PICTURES.length + 1].image as HTMLImageElement, "TIKA", "16"),
     glow: blobTexture("255,214,140"),
     shadow: blobTexture("0,0,0"),
     plus: plusTexture(),

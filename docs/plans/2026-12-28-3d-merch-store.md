@@ -1,6 +1,6 @@
 # 3D Merch Store: brief and build plan
 
-**Status:** SECOND VERSION BUILT on the branch, 2026-12-28, after the owner reviewed the links and said to build. Not merged, not live.
+**Status:** The second version is LIVE at /merch (2026-12-28). The third version (360 view, sample displays, big screen) is on the branch and waits for the owner to approve going live.
 
 **Branch:** `claude/hopeful-fermat-9561zh`
 
@@ -89,6 +89,15 @@ Page: https://www.footballamerica.co.uk/en/541-talkin-balls-apparel (Football Am
 - **Items:** two hoodies, a T-shirt, a sweatshirt and a beanie. Left out: the two Nike items (no partner logos) and the cap (owner).
 - **Not for sale:** no price, checkout or outside shop link. "Notify me" joins the existing newsletter list and does not record which item.
 - **Fallbacks:** devices without 3D get the full list with details; reduced-motion visitors get jumps instead of glides.
+
+### 360 shop with sample displays (third version)
+The owner asked for a full 360 view, artifacts, sponsors on the walls and a video screen, as placeholders to show Ambra.
+- **Looking and walking:** drag to look all the way round and up or down, tap the floor to walk, or use the turn buttons. At the clothing rack, dragging the clothes slides them and dragging anywhere else looks around.
+- **Trophy case:** trophy, game ball, flag belt and two framed numbered shirts. All are samples and say so when tapped.
+- **Big screen:** plays `public/store/reel.mp4` (silent, 20 seconds, made from pictures already on the site). It only loads and plays while in view, and can be paused. Replace that file and `reel-poster.webp` to change it.
+- **Sponsors:** six empty wall panels and three banners reading "Your logo here". No real sponsor or partner logos. Tapping one links to the contact page.
+- Names and text are in `src/lib/store/exhibits.ts`; the models are in `scene/exhibits.tsx` and `scene/BigScreen.tsx`.
+- **Still to do:** real artifacts, real clips and signed sponsors. Letting Ambra swap the video and logos herself needs an admin page.
 
 ### Swapping in the real products
 - Items live in `src/lib/store/products.ts`; cut-out pictures (transparent background) in `public/store/products/`. The 3D shapes are made from those pictures, so a new item needs only a picture and an entry. Rack items show in list order.

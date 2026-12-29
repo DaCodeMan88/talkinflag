@@ -115,9 +115,9 @@ export function getStoreProduct(id: string): StoreProduct | undefined {
 
 type Vec3 = [number, number, number];
 
-/** A place the shopper can stand. Units are metres; the shop runs from the door at +z to the clothing rack at -z. */
+/** A place the shopper can stand. Units are metres; the shop runs from the big screen at +z to the clothing rack at -z. */
 export interface StoreStop {
-  id: "shop" | "rack" | "beanies" | "hosts";
+  id: "shop" | "rack" | "beanies" | "hosts" | "trophies" | "screen" | "sponsors";
   label: string;
   position: Vec3;
   target: Vec3;
@@ -125,11 +125,38 @@ export interface StoreStop {
 
 /** The first stop is where every visitor lands: just inside, facing in. */
 export const STORE_STOPS: StoreStop[] = [
-  { id: "shop", label: "Shop floor", position: [0, 1.65, 4.6], target: [0, 1.6, -4.2] },
+  { id: "shop", label: "Shop floor", position: [0, 1.65, 4], target: [0, 1.6, -4.2] },
   { id: "rack", label: "Clothing", position: [0, 1.62, -1.55], target: [0, 1.6, -4.7] },
   { id: "beanies", label: "Beanies", position: [-1.75, 1.55, -1.1], target: [-5, 1.42, -1.1] },
   { id: "hosts", label: "The hosts", position: [0.9, 1.6, -0.9], target: [5, 1.75, -0.9] },
+  { id: "trophies", label: "Trophy case", position: [0.95, 1.6, 5.1], target: [5, 1.58, 5.1] },
+  { id: "screen", label: "Big screen", position: [0, 1.6, 2.2], target: [0, 1.75, 7.6] },
+  { id: "sponsors", label: "Sponsors", position: [-0.7, 1.6, 5.3], target: [-5, 1.6, 5.3] },
 ];
+
+/** The part of the floor the shopper can stand on, and the furniture (with elbow room) in the middle of it. */
+const FLOOR = { minX: -3.9, maxX: 3.6, minZ: -3.2, maxZ: 6.9 };
+const FURNITURE = [
+  { minX: -3.4, maxX: -1.1, minZ: 0, maxZ: 2.4 },
+  { minX: 1.1, maxX: 3.4, minZ: 0, maxZ: 2.4 },
+];
+
+/** Nearest place to stand to a tapped point on the floor. */
+export function walkSpot(x: number, z: number): [number, number] {
+  const px = Math.min(FLOOR.maxX, Math.max(FLOOR.minX, x));
+  const pz = Math.min(FLOOR.maxZ, Math.max(FLOOR.minZ, z));
+  const inside = FURNITURE.find((f) => px > f.minX && px < f.maxX && pz > f.minZ && pz < f.maxZ);
+  if (!inside) return [px, pz];
+  const exits: [number, number][] = [[inside.minX, pz], [inside.maxX, pz], [px, inside.minZ], [px, inside.maxZ]];
+  const far = ([ex, ez]: [number, number]) => Math.hypot(ex - px, ez - pz);
+  return exits.reduce((a, b) => (far(b) < far(a) ? b : a));
+}
+
+/** Turns `to` into the same heading reached by the shortest turn from `from`. */
+export function shortestTurn(from: number, to: number): number {
+  const full = Math.PI * 2;
+  return from + wrap(to - from + Math.PI, full) - Math.PI;
+}
 
 /** Garments hang this far apart on the sliding rack. */
 export const RACK_SPACING = 1.12;

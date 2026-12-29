@@ -1,26 +1,28 @@
 "use client";
-import { Suspense, useCallback, useEffect, useMemo, useRef } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
-import { STORE_STOPS } from "@/lib/store/products";
+import { STORE_STOPS, walkSpot } from "@/lib/store/products";
 import { StoreAssetsProvider, useStoreAssets } from "./assets";
-import { CameraRig } from "./CameraRig";
+import { BigScreen } from "./BigScreen";
+import { CameraRig, type Visit } from "./CameraRig";
+import { SponsorBanner, SponsorWall, TrophyCase } from "./exhibits";
 import { FloatingProduct } from "./FloatingProduct";
-import { SlidingRack } from "./SlidingRack";
-import { Boxes, Copies, FLAT, FoldedStack, Lightbox, OakBoxes, Picture, PlainOakBoxes, Product, Sheet, Strips, Table, Tappable, type Placement, type V3 } from "./fixtures";
+import { RACK_Z, SlidingRack, pointsAtRack } from "./SlidingRack";
+import { Boxes, Copies, FLAT, FoldedStack, Football, Lightbox, OakBoxes, Picture, PlainOakBoxes, Product, Sheet, Strips, Table, Tappable, type Placement, type V3 } from "./fixtures";
 
 const W = 10;
 const H = 3.6;
 const BACK = -5.3;
-const FRONT = 5.8;
+const FRONT = 7.6;
 const DEPTH = FRONT - BACK;
 const MID = (FRONT + BACK) / 2;
-const RACK_Z = -4.65;
 const BEANIES_Z = -1.1;
 
 const FACE_RIGHT: V3 = [0, Math.PI / 2, 0];
 const FACE_LEFT: V3 = [0, -Math.PI / 2, 0];
+const FACE_BACK: V3 = [0, Math.PI, 0];
 
 type Pick = (id: string, from: THREE.Vector3) => void;
 
@@ -37,12 +39,13 @@ function Wall({ position, rotation, width, color }: { position: V3; rotation?: V
   );
 }
 
-function Room() {
+function Room({ onWalk }: { onWalk: (spot: [number, number]) => void }) {
   const { floor, rug } = useStoreAssets();
   const trim = useMemo<Placement[]>(() => [
     { p: [-W / 2 + 0.012, 0.06, MID], s: [0.024, 0.12, DEPTH] },
     { p: [W / 2 - 0.012, 0.06, MID], s: [0.024, 0.12, DEPTH] },
     { p: [0, 0.06, BACK + 0.012], s: [W, 0.12, 0.024] },
+    { p: [0, 0.06, FRONT - 0.012], s: [W, 0.12, 0.024] },
   ], []);
   const ceiling = useMemo<Placement[]>(() => [
     { p: [0, H + 0.05, MID], s: [W, 0.1, DEPTH] },
@@ -50,13 +53,15 @@ function Room() {
     { p: [-3.3, H - 0.12, MID - 0.4], s: [0.04, 0.035, DEPTH - 1.6] },
     { p: [3.3, H - 0.12, MID - 0.4], s: [0.04, 0.035, DEPTH - 1.6] },
     { p: [0, H - 0.12, -3.2], s: [5.6, 0.035, 0.04] },
+    { p: [0, H - 0.12, 5.6], s: [5.6, 0.035, 0.04] },
   ], []);
   const heads = useMemo<Placement[]>(() => [
-    ...[-4, -2.2, -0.4, 1.4, 3.2].flatMap((z): Placement[] => [
+    ...[-4, -2.2, -0.4, 1.4, 3.2, 5, 6.6].flatMap((z): Placement[] => [
       { p: [-3.42, H - 0.24, z], r: [0, 0, -0.6] },
       { p: [3.42, H - 0.24, z], r: [0, 0, 0.6] },
     ]),
     ...[-2.2, -1.1, 0, 1.1, 2.2].map((x): Placement => ({ p: [x, H - 0.24, -3.3], r: [0.6, 0, 0] })),
+    ...[-2.2, 0, 2.2].map((x): Placement => ({ p: [x, H - 0.24, 5.7], r: [-0.6, 0, 0] })),
   ], []);
   const lenses = useMemo<Placement[]>(() => heads.map(({ p, r }) => ({
     p: new THREE.Vector3(0, -0.096, 0).applyEuler(new THREE.Euler(...r!)).add(new THREE.Vector3(...p)).toArray() as V3, r,
@@ -66,19 +71,26 @@ function Room() {
   const cove = useMemo<Placement[]>(() => [
     { p: [-W / 2 + 0.03, H - 0.03, MID], s: [0.02, 0.02, DEPTH] },
     { p: [W / 2 - 0.03, H - 0.03, MID], s: [0.02, 0.02, DEPTH] },
+    { p: [0, H - 0.03, FRONT - 0.03], s: [W, 0.02, 0.02] },
   ], []);
   return (
     <>
       <Wall position={[0, H / 2, BACK]} width={W} color="#e9e1d3" />
       <Wall position={[-W / 2, H / 2, MID]} rotation={FACE_RIGHT} width={DEPTH} color="#e4dbcc" />
       <Wall position={[W / 2, H / 2, MID]} rotation={FACE_LEFT} width={DEPTH} color="#1a3063" />
-      <Wall position={[0, H / 2, FRONT]} rotation={[0, Math.PI, 0]} width={W} color="#1a3063" />
+      <Wall position={[0, H / 2, FRONT]} rotation={FACE_BACK} width={W} color="#1a3063" />
       <Boxes items={trim} color="#101116" roughness={0.6} />
       <Boxes items={ceiling} color="#0e0f13" roughness={0.95} metalness={0} />
       <Copies items={heads} geometry={headGeo}><meshStandardMaterial color="#17181d" roughness={0.4} metalness={0.6} /></Copies>
       <Copies items={lenses} geometry={lensGeo}><meshBasicMaterial color="#fff3d8" toneMapped={false} /></Copies>
       <Strips items={cove} />
-      <mesh rotation={FLAT} position={[0, 0, MID]} receiveShadow>
+      <mesh
+        rotation={FLAT} position={[0, 0, MID]} receiveShadow
+        onClick={(e) => {
+          e.stopPropagation();
+          if (e.delta < 8) onWalk(walkSpot(e.point.x, e.point.z));
+        }}
+      >
         <planeGeometry args={[W, DEPTH]} />
         <meshStandardMaterial map={floor} color="#d2cbc1" roughness={0.62} />
       </mesh>
@@ -87,8 +99,9 @@ function Room() {
         <meshStandardMaterial map={rug} roughness={1} />
       </mesh>
       {[-2.2, -1.1, 0, 1.1, 2.2].map((x) => <Sheet key={x} kind="wash" position={[x, 2, BACK + 0.012]} size={[1.9, 3.1]} opacity={0.4} />)}
-      {[-2.4, -1.1, 0.2, 3].map((z) => <Sheet key={z} kind="wash" position={[-W / 2 + 0.012, 2, z]} rotation={FACE_RIGHT} size={[1.9, 3.1]} opacity={0.24} />)}
-      {[-3, -0.9, 1.2, 3.4].map((z) => <Sheet key={z} kind="wash" position={[W / 2 - 0.012, 2, z]} rotation={FACE_LEFT} size={[2.2, 3.1]} opacity={0.4} />)}
+      {[-2.4, -1.1, 0.2, 3, 4.7, 5.9].map((z) => <Sheet key={z} kind="wash" position={[-W / 2 + 0.012, 2, z]} rotation={FACE_RIGHT} size={[1.9, 3.1]} opacity={0.24} />)}
+      {[-3, -0.9, 1.2, 2.9, 4.5, 5.7].map((z) => <Sheet key={z} kind="wash" position={[W / 2 - 0.012, 2, z]} rotation={FACE_LEFT} size={[2.2, 3.1]} opacity={0.4} />)}
+      {[-3.4, 3.4].map((x) => <Sheet key={x} kind="wash" position={[x, 2, FRONT - 0.012]} rotation={FACE_BACK} size={[2.2, 3.1]} opacity={0.4} />)}
     </>
   );
 }
@@ -195,28 +208,6 @@ function HostsWall() {
   );
 }
 
-function footballGeometry() {
-  const pts = Array.from({ length: 25 }, (_, i) => {
-    const t = -1 + i / 12;
-    return new THREE.Vector2(0.086 * Math.pow(Math.max(0, 1 - t * t), 0.72), t * 0.14);
-  });
-  return new THREE.LatheGeometry(pts, 32).rotateZ(Math.PI / 2);
-}
-
-function Football({ position, turn }: { position: V3; turn: number }) {
-  const geo = useMemo(() => footballGeometry(), []);
-  const laces = useMemo<Placement[]>(() => [
-    { p: [0, 0.086, 0], s: [0.1, 0.004, 0.006] },
-    ...Array.from({ length: 6 }, (_, i): Placement => ({ p: [-0.04 + i * 0.016, 0.087, 0], s: [0.005, 0.005, 0.034] })),
-  ], []);
-  return (
-    <group position={position} rotation={[0.35, turn, 0]}>
-      <mesh geometry={geo} castShadow><meshStandardMaterial color="#6d3013" roughness={0.62} /></mesh>
-      <Boxes items={laces} color="#f1ece2" roughness={0.8} metalness={0} />
-    </group>
-  );
-}
-
 function ShopFloor({ pick }: { pick: Pick }) {
   const a = useStoreAssets();
   return (
@@ -236,8 +227,26 @@ function ShopFloor({ pick }: { pick: Pick }) {
   );
 }
 
+/** The end of the shop behind you as you arrive: the big screen, things worth showing off and room for sponsors. */
+function FrontEnd({ playing, onToggleScreen, onShow }: { playing: boolean; onToggleScreen: () => void; onShow: (id: string) => void }) {
+  return (
+    <>
+      <BigScreen position={[0, 1.95, FRONT]} rotation={FACE_BACK} playing={playing} onToggle={onToggleScreen} />
+      {[-3.45, 3.45].map((x) => <SponsorBanner key={x} position={[x, 1.85, FRONT]} rotation={FACE_BACK} onShow={onShow} />)}
+      <SponsorBanner position={[W / 2, 1.85, 2.75]} rotation={FACE_LEFT} onShow={onShow} />
+      <TrophyCase position={[W / 2, 0, 5.1]} rotation={FACE_LEFT} onShow={onShow} />
+      <SponsorWall position={[-W / 2, 0, 5.3]} rotation={FACE_RIGHT} onShow={onShow} />
+    </>
+  );
+}
+
 export interface StoreSceneProps {
-  stop: number;
+  visit: Visit;
+  onWalk: (spot: [number, number]) => void;
+  turnRef: RefObject<((way: -1 | 1) => void) | null>;
+  playing: boolean;
+  onToggleScreen: () => void;
+  onShow: (id: string) => void;
   rackOffset: number;
   onSlide: (offset: number) => void;
   productId: string | null;
@@ -246,7 +255,7 @@ export interface StoreSceneProps {
   onReady: () => void;
 }
 
-export default function StoreScene({ stop, rackOffset, onSlide, productId, onPick, instant, onReady }: StoreSceneProps) {
+export default function StoreScene({ visit, onWalk, turnRef, playing, onToggleScreen, onShow, rackOffset, onSlide, productId, onPick, instant, onReady }: StoreSceneProps) {
   // The sharpest shadows and pixels cost a lot, so keep them for devices with a mouse.
   const fancy = useMemo(() => window.matchMedia("(pointer: fine)").matches, []);
   const from = useRef<THREE.Vector3 | null>(null);
@@ -254,7 +263,12 @@ export default function StoreScene({ stop, rackOffset, onSlide, productId, onPic
     from.current = point;
     onPick(id);
   }, [onPick]);
-  const atRack = STORE_STOPS[stop].id === "rack";
+  const atRack = visit.stop !== null && STORE_STOPS[visit.stop].id === "rack";
+  const camera = useRef<THREE.Camera | null>(null);
+  const ownsDrag = useCallback(
+    (e: PointerEvent) => atRack && !!camera.current && pointsAtRack(camera.current, e.currentTarget as HTMLElement, e),
+    [atRack],
+  );
 
   return (
     <Canvas
@@ -265,6 +279,7 @@ export default function StoreScene({ stop, rackOffset, onSlide, productId, onPic
       gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.NeutralToneMapping }}
       style={{ touchAction: "pan-y", cursor: "grab" }}
       aria-hidden="true"
+      onCreated={(s) => { camera.current = s.camera; }}
     >
       <color attach="background" args={["#0e0f13"]} />
       <hemisphereLight args={["#fff4e4", "#7a6a58", 1.9]} />
@@ -275,14 +290,16 @@ export default function StoreScene({ stop, rackOffset, onSlide, productId, onPic
       <pointLight position={[-3.1, 3, -1.1]} intensity={20} distance={8} color="#ffefd8" />
       <pointLight position={[3.1, 3, -0.9]} intensity={20} distance={8} color="#ffefd8" />
       <pointLight position={[0, 3.2, 2.2]} intensity={26} distance={10} color="#fff0da" />
-      <CameraRig stop={stop} instant={instant} canLook={!productId && !atRack} />
+      <pointLight position={[0, 3, 5.2]} intensity={24} distance={9} color="#fff0da" />
+      <CameraRig visit={visit} instant={instant} canLook={!productId} ownsDrag={ownsDrag} turnRef={turnRef} />
       <Suspense fallback={null}>
         <StoreAssetsProvider onReady={onReady}>
-          <Room />
+          <Room onWalk={onWalk} />
           <BackWall offset={rackOffset} onSlide={onSlide} near={atRack} sliding={atRack && !productId} instant={instant} pick={pick} />
           <BeanieWall pick={pick} />
           <HostsWall />
           <ShopFloor pick={pick} />
+          <FrontEnd playing={playing} onToggleScreen={onToggleScreen} onShow={onShow} />
           <FloatingProduct id={productId} from={from} instant={instant} />
         </StoreAssetsProvider>
       </Suspense>

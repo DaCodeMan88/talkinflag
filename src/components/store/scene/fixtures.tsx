@@ -206,6 +206,28 @@ export function FoldedStack({ position, count = 5, turn = 0 }: { position: V3; c
   );
 }
 
+function footballGeometry() {
+  const pts = Array.from({ length: 25 }, (_, i) => {
+    const t = -1 + i / 12;
+    return new THREE.Vector2(0.086 * Math.pow(Math.max(0, 1 - t * t), 0.72), t * 0.14);
+  });
+  return new THREE.LatheGeometry(pts, 32).rotateZ(Math.PI / 2);
+}
+
+export function Football({ position, turn }: { position: V3; turn: number }) {
+  const geo = useMemo(() => footballGeometry(), []);
+  const laces = useMemo<Placement[]>(() => [
+    { p: [0, 0.086, 0], s: [0.1, 0.004, 0.006] },
+    ...Array.from({ length: 6 }, (_, i): Placement => ({ p: [-0.04 + i * 0.016, 0.087, 0], s: [0.005, 0.005, 0.034] })),
+  ], []);
+  return (
+    <group position={position} rotation={[0.35, turn, 0]}>
+      <mesh geometry={geo} castShadow><meshStandardMaterial color="#6d3013" roughness={0.62} /></mesh>
+      <Boxes items={laces} color="#f1ece2" roughness={0.8} metalness={0} />
+    </group>
+  );
+}
+
 export function Table({ position, w = 1.5, h = 0.86, d = 1.7, children }: { position: V3; w?: number; h?: number; d?: number; children?: ReactNode }) {
   const { logoWide } = useStoreAssets();
   const body = useMemo<Placement[]>(() => [{ p: [0, h / 2 - 0.02, 0], s: [w - 0.16, h - 0.1, d - 0.16] }], [w, h, d]);

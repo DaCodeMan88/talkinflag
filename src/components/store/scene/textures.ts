@@ -50,6 +50,55 @@ export function textTexture(lines: { text: string; color: string }[], w: number,
   return toTexture(el);
 }
 
+/** A white panel with a dashed outline that marks where a sponsor's logo goes. */
+export function sponsorTexture(w: number, h: number, lines: string[], size: number, dark: boolean) {
+  const { el, ctx } = canvas(w, h);
+  ctx.fillStyle = dark ? "#0b1b3f" : "#f7f5f0";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = dark ? "#FDDD58" : "#0b1b3f";
+  ctx.lineWidth = 6;
+  ctx.setLineDash([26, 16]);
+  ctx.strokeRect(28, 28, w - 56, h - 56);
+  ctx.font = `${size}px ${displayFont()}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  lines.forEach((text, i) => {
+    ctx.fillStyle = dark ? (i === lines.length - 1 ? "#FDDD58" : "#ffffff") : "#0b1b3f";
+    ctx.fillText(text, w / 2, h / 2 + (i - (lines.length - 1) / 2) * size * 1.22);
+  });
+  return toTexture(el);
+}
+
+/** A framed shirt: the real tee picture with a player number under the logo. */
+export function jerseyTexture(tee: Drawable, name: string, number: string) {
+  const { el, ctx } = canvas(640, 760);
+  const g = ctx.createLinearGradient(0, 0, 0, 760);
+  g.addColorStop(0, "#efe9dd");
+  g.addColorStop(1, "#d5ccbc");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 640, 760);
+  const w = 540;
+  const h = (w * tee.height) / tee.width;
+  ctx.shadowColor = "rgba(0,0,0,0.45)";
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 12;
+  ctx.drawImage(tee, 50, 30, w, h);
+  ctx.shadowColor = "transparent";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `190px ${displayFont()}`;
+  ctx.lineWidth = 12;
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#FDDD58";
+  ctx.strokeText(number, 320, 420);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(number, 320, 420);
+  ctx.fillStyle = "#0b1b3f";
+  ctx.font = `56px ${displayFont()}`;
+  ctx.fillText(name, 320, 702);
+  return toTexture(el);
+}
+
 function grain(ctx: CanvasRenderingContext2D, rand: () => number, x: number, y: number, w: number, h: number, lines: number) {
   ctx.save();
   ctx.beginPath();

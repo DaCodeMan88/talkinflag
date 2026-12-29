@@ -2,11 +2,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, RotateCw, X } from "lucide-react";
+import { EXHIBITS, getExhibit } from "@/lib/store/exhibits";
 import { STORE_PRODUCTS, STORE_STOPS, getStoreProduct, rackProductAt } from "@/lib/store/products";
 import { cn } from "@/lib/utils";
 import { NotifyForm } from "./NotifyForm";
 import { ProductDetails } from "./ProductDetails";
+import type { Visit } from "./scene/CameraRig";
 
 const StoreScene = dynamic(() => import("./scene/StoreScene"), { ssr: false });
 
@@ -24,9 +27,14 @@ export function Store3D() {
   const [support, setSupport] = useState<"checking" | "yes" | "no">("checking");
   const [reducedMotion, setReducedMotion] = useState(false);
   const [ready, setReady] = useState(false);
-  const [stop, setStop] = useState(0);
+  const [visit, setVisit] = useState<Visit>({ stop: 0 });
+  const [playing, setPlaying] = useState(true);
+  /** Once the shopper looks around, the title gets out of the way of the walls. */
+  const [looked, setLooked] = useState(false);
+  const turnRef = useRef<((way: -1 | 1) => void) | null>(null);
   const [rackOffset, setRackOffset] = useState(0);
-  const [productId, setProductId] = useState<string | null>(null);
+  /** The product or exhibit whose panel is open. */
+  const [openId, setOpenId] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
 
@@ -39,6 +47,7 @@ export function Store3D() {
     void font.then(() => {
       if (!live) return;
       setReducedMotion(motion.matches);
+      setPlaying(!motion.matches);
       setSupport(hasWebGL() ? "yes" : "no");
     });
     return () => { live = false; };
@@ -47,30 +56,42 @@ export function Store3D() {
   const onReady = useCallback(() => setReady(true), []);
   const pick = useCallback((id: string) => {
     openerRef.current = document.activeElement as HTMLElement | null;
-    setProductId(id);
+    setOpenId(id);
   }, []);
   const close = useCallback(() => {
-    setProductId(null);
+    setOpenId(null);
     openerRef.current?.focus?.();
   }, []);
+  const walk = useCallback((spot: [number, number]) => setVisit({ stop: null, spot }), []);
+  const turn = (way: -1 | 1) => {
+    setLooked(true);
+    turnRef.current?.(way);
+  };
+  const toggleScreen = useCallback(() => setPlaying((p) => !p), []);
 
   useEffect(() => {
-    if (!productId) return;
+    if (!openId) return;
     closeRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [productId, close]);
+  }, [openId, close]);
 
-  const product = productId ? getStoreProduct(productId) : undefined;
-  const here = STORE_STOPS[stop].id;
+  const product = openId ? getStoreProduct(openId) : undefined;
+  const exhibit = openId ? getExhibit(openId) : undefined;
+  const here = visit.stop === null ? null : STORE_STOPS[visit.stop].id;
   const onRack = rackProductAt(rackOffset);
 
   return (
     <section aria-label="Walk around the Talkin Flag store" className="relative h-[100svh] min-h-[560px] overflow-hidden bg-[#0e0f13]">
       {support === "yes" && (
-        <div className={cn("absolute inset-0 transition-opacity duration-500", ready ? "opacity-100" : "opacity-0")}>
-          <StoreScene stop={stop} rackOffset={rackOffset} onSlide={setRackOffset} productId={productId} onPick={pick} instant={reducedMotion} onReady={onReady} />
+        <div className={cn("absolute inset-0 transition-opacity duration-500", ready ? "opacity-100" : "opacity-0")} onPointerDown={() => setLooked(true)}>
+          <StoreScene
+            visit={visit} onWalk={walk} turnRef={turnRef} instant={reducedMotion} onReady={onReady}
+            rackOffset={rackOffset} onSlide={setRackOffset}
+            productId={product ? product.id : null} onPick={pick} onShow={pick}
+            playing={playing} onToggleScreen={toggleScreen}
+          />
         </div>
       )}
 
@@ -86,7 +107,7 @@ export function Store3D() {
       {!product && (
         <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/75 to-transparent px-4 pb-10 pt-20 md:pt-24">
           <div className="mx-auto flex max-w-7xl items-start justify-between gap-4 sm:px-2 lg:px-4">
-            <div className={cn(stop > 0 && "sr-only")}>
+            <div className={cn((looked || visit.stop !== 0) && "sr-only")}>
               <h1 className="font-display text-2xl uppercase leading-tight tracking-widest text-brand-white md:text-4xl">The Store</h1>
               <p className="mt-1 text-xs text-brand-white/85 md:text-sm">Coming soon. Come in and look around.</p>
             </div>
@@ -95,9 +116,9 @@ export function Store3D() {
         </div>
       )}
 
-      {ready && !product && (
+      {ready && !product && !exhibit && (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-3 pb-5 pt-14">
-          <div className="mx-auto max-w-2xl space-y-3">
+          <div className="mx-auto max-w-4xl space-y-3">
             {here === "rack" ? (
               <div className="flex items-stretch justify-center gap-1.5">
                 <button type="button" onClick={() => setRackOffset((o) => o - 1)} aria-label="Previous item" className={cn(control, "flex w-12 items-center justify-center")}><ChevronLeft size={22} /></button>
@@ -113,20 +134,36 @@ export function Store3D() {
                   <li key={p.id}><button type="button" onClick={() => pick(p.id)} className={cn(control, "px-4")}>{p.name}</button></li>
                 ))}
               </ul>
+            ) : here === "screen" ? (
+              <div className="flex justify-center">
+                <button type="button" onClick={toggleScreen} className={cn(control, "flex items-center gap-2 px-4")}>
+                  {playing ? <Pause size={16} /> : <Play size={16} />}{playing ? "Pause video" : "Play video"}
+                </button>
+              </div>
+            ) : here === "trophies" || here === "sponsors" ? (
+              <ul className="flex justify-center gap-1.5" aria-label="On this wall">
+                {EXHIBITS.filter((e) => e.kind === (here === "sponsors" ? "sponsor" : "artifact")).map((e) => (
+                  <li key={e.id}><button type="button" onClick={() => pick(e.id)} className={cn(control, "px-2.5 sm:px-4")}>{e.short}</button></li>
+                ))}
+              </ul>
             ) : (
-              <p className="text-center text-xs text-brand-white/90 md:text-sm">Drag to look around. Tap an item to see it up close.</p>
+              <div className="flex items-center justify-center gap-3">
+                <button type="button" onClick={() => turn(-1)} aria-label="Turn left" className={cn(control, "flex w-11 shrink-0 items-center justify-center")}><RotateCcw size={18} /></button>
+                <p className="text-center text-xs text-brand-white/90 md:text-sm">Drag to look all the way around. Tap the floor to walk, or an item to see it.</p>
+                <button type="button" onClick={() => turn(1)} aria-label="Turn right" className={cn(control, "flex w-11 shrink-0 items-center justify-center")}><RotateCw size={18} /></button>
+              </div>
             )}
             <nav aria-label="Areas of the store">
-              <ul className="grid grid-cols-4 gap-1.5">
+              <ul className="grid grid-cols-12 gap-1.5 md:grid-cols-7">
                 {STORE_STOPS.map((s, i) => (
-                  <li key={s.id}>
+                  <li key={s.id} className={cn(i < 4 ? "col-span-3" : "col-span-4", "md:col-span-1")}>
                     <button
                       type="button"
-                      onClick={() => setStop(i)}
-                      aria-current={i === stop ? "true" : undefined}
+                      onClick={() => setVisit({ stop: i })}
+                      aria-current={i === visit.stop ? "true" : undefined}
                       className={cn(
                         "pointer-events-auto min-h-11 w-full border px-1 text-sm transition-colors",
-                        i === stop ? "border-brand-yellow bg-brand-yellow font-semibold text-brand-black" : "border-brand-white/25 bg-[#0b1b3f]/90 text-brand-white hover:border-brand-yellow",
+                        i === visit.stop ? "border-brand-yellow bg-brand-yellow font-semibold text-brand-black" : "border-brand-white/25 bg-[#0b1b3f]/90 text-brand-white hover:border-brand-yellow",
                       )}
                     >
                       {s.label}
@@ -136,6 +173,20 @@ export function Store3D() {
               </ul>
             </nav>
           </div>
+        </div>
+      )}
+
+      {exhibit && (
+        <div role="dialog" aria-modal="false" aria-labelledby="store-exhibit-name" className="absolute inset-x-0 bottom-0 z-10 border-t-2 border-brand-yellow bg-[#0b1b3f] px-5 pb-6 pt-5 md:inset-x-auto md:bottom-6 md:right-6 md:w-[380px] md:border-2 md:px-6">
+          <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center text-brand-white hover:text-brand-yellow">
+            <X size={22} />
+          </button>
+          <p className="text-sm font-semibold text-brand-yellow">{exhibit.kind === "sponsor" ? "Sponsor space" : "Sample display"}</p>
+          <h2 id="store-exhibit-name" className="mt-1 pr-12 font-display text-2xl uppercase leading-snug text-brand-white">{exhibit.name}</h2>
+          <p className="mt-2 text-sm text-brand-white/85">{exhibit.blurb}</p>
+          {exhibit.kind === "sponsor" && (
+            <Link href="/contact" className="mt-4 inline-flex min-h-11 items-center bg-brand-yellow px-5 font-display uppercase tracking-widest text-brand-black">Ask about sponsoring</Link>
+          )}
         </div>
       )}
 

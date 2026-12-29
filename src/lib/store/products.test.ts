@@ -3,8 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   RACK_PRODUCTS, RACK_SLOTS, RACK_SPACING, STORE_PRODUCTS, STORE_STOPS,
-  fovForAspect, getStoreProduct, rackProductAt, rackSlotX, toListProducts,
+  fovForAspect, getStoreProduct, rackProductAt, rackSlotX, shortestTurn, toListProducts, walkSpot,
 } from "./products";
+import { EXHIBITS, REEL, getExhibit } from "./exhibits";
 
 describe("store products", () => {
   it("have unique ids and can be looked up", () => {
@@ -44,6 +45,40 @@ describe("sliding rack", () => {
   it("keeps every slot evenly spaced within one loop", () => {
     const xs = Array.from({ length: RACK_SLOTS }, (_, i) => rackSlotX(i, 2.3)).sort((a, b) => a - b);
     for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1]).toBeCloseTo(RACK_SPACING);
+  });
+});
+
+describe("walking around", () => {
+  it("goes where you tap when the floor is clear", () => {
+    expect(walkSpot(0, 1)).toEqual([0, 1]);
+  });
+  it("keeps you inside the walls and out of the tables", () => {
+    expect(walkSpot(99, -99)).toEqual([3.6, -3.2]);
+    for (let x = -5; x <= 5; x += 0.25) for (let z = -5.5; z <= 7.5; z += 0.25) {
+      const spot = walkSpot(x, z);
+      expect(walkSpot(...spot)).toEqual(spot);
+      expect(Math.abs(spot[0]) > 1.1 && Math.abs(spot[0]) < 3.4 && spot[1] > 0 && spot[1] < 2.4).toBe(false);
+    }
+  });
+  it("every stop is somewhere you could also walk to", () => {
+    for (const { position: [x, , z] } of STORE_STOPS) expect(walkSpot(x, z)).toEqual([x, z]);
+  });
+  it("turns the short way round", () => {
+    expect(shortestTurn(3, -3)).toBeCloseTo(-3 + Math.PI * 2);
+    expect(shortestTurn(-3, 3)).toBeCloseTo(3 - Math.PI * 2);
+    expect(shortestTurn(12 * Math.PI, 0.5)).toBeCloseTo(12 * Math.PI + 0.5);
+  });
+});
+
+describe("exhibits", () => {
+  it("have unique ids that do not clash with products", () => {
+    const ids = [...EXHIBITS, ...STORE_PRODUCTS].map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(getExhibit("trophy")?.kind).toBe("artifact");
+    expect(getExhibit("nope")).toBeUndefined();
+  });
+  it("have the files the big screen needs", () => {
+    for (const f of Object.values(REEL)) expect(existsSync(join(process.cwd(), "public", f))).toBe(true);
   });
 });
 
